@@ -9,6 +9,6 @@ include($ENV{IDF_PATH}/tools/cmake/project.cmake)
 # "Trim" the build. Include the minimal set of components, main, and anything it depends on.
 idf_build_set_property(MINIMAL_BUILD ON)
 
-# Base protocol version (Jarvis v0.2.2 — heavily modified fork of Xiaozhi 2.4.2)
-set(PROJECT_VER "2.4.2")
+# SG Edition (A LAB) firmware version
+set(PROJECT_VER "2.4.3")
 project(jarvis)

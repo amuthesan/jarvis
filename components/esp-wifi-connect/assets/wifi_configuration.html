@@ -1,0 +1,1211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="Content-Security-Policy" content="referrer no-referrer">
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+    <title>A LAB SG Edition — Wi-Fi Setup</title>
+    <link rel="icon" type="image/png" href="/logo.png">
+    <style>
+        :root {
+            /* Official A LAB Brand Identity Palette ("Layers") — Crisp White Theme */
+            --alab-blue: #01479D;
+            --alab-navy: #022A65;
+            --alab-blue-hover: #02377A;
+            --alab-blue-soft: rgba(1, 71, 157, 0.08);
+            --alab-blue-ring: rgba(1, 71, 157, 0.22);
+
+            --bg: #FFFFFF;
+            --surface: #FFFFFF;
+            --surface-muted: #F8FAFC;
+            --border: #DCE5F2;
+            --border-strong: #B8CAE2;
+            --text: #022A65;
+            --text-body: #1E293B;
+            --text-muted: #5A6B82;
+            --success: #0F8A4B;
+            --success-soft: rgba(15, 138, 75, 0.10);
+            --danger: #C81E1E;
+            --danger-soft: rgba(200, 30, 30, 0.08);
+            --shadow: 0 4px 18px rgba(2, 42, 101, 0.07), 0 1px 3px rgba(2, 42, 101, 0.05);
+            --radius: 16px;
+            --radius-sm: 10px;
+        }
+
+        * { box-sizing: border-box; }
+        html, body { min-height: 100%; background: #FFFFFF; }
+        body {
+            margin: 0;
+            padding: 16px 14px 36px;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            color: var(--text-body);
+            background: var(--bg);
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .page {
+            max-width: 460px;
+            margin: 0 auto;
+        }
+
+        /* Header */
+        .brand-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 14px 18px;
+            margin-bottom: 14px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            position: relative;
+            overflow: hidden;
+        }
+        .brand-header::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, #01479D 0%, #022A65 100%);
+        }
+        .brand-logo-wrap {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            min-width: 0;
+        }
+        .brand-logo {
+            height: 30px;
+            width: auto;
+            display: block;
+            object-fit: contain;
+        }
+        .edition-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 5px 10px;
+            border-radius: 999px;
+            background: var(--alab-blue-soft);
+            color: var(--alab-blue);
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            white-space: nowrap;
+        }
+        .edition-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: var(--alab-blue);
+        }
+
+        /* Tabs */
+        .tabs {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 6px;
+            padding: 4px;
+            margin-bottom: 14px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(2, 42, 101, 0.05);
+        }
+        .tab-btn {
+            border: none;
+            background: transparent;
+            color: var(--text-muted);
+            font-size: 14px;
+            font-weight: 600;
+            padding: 9px 12px;
+            border-radius: 9px;
+            cursor: pointer;
+            transition: background 0.18s ease, color 0.18s ease;
+        }
+        .tab-btn.active {
+            background: var(--alab-blue);
+            color: #FFFFFF;
+            box-shadow: 0 2px 8px rgba(1, 71, 157, 0.28);
+        }
+
+        /* Cards */
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            padding: 18px;
+            margin-bottom: 14px;
+        }
+        .card-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+        .card-title {
+            margin: 0;
+            font-size: 15px;
+            font-weight: 700;
+            color: var(--text);
+            letter-spacing: -0.01em;
+        }
+        .card-subtitle {
+            margin: 2px 0 0;
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        /* Scan Button */
+        .btn-scan {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 7px 12px;
+            border-radius: 9px;
+            border: 1px solid var(--border-strong);
+            background: var(--surface-muted);
+            color: var(--alab-blue);
+            font-size: 12.5px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+        .btn-scan:hover {
+            border-color: var(--alab-blue);
+            background: var(--alab-blue-soft);
+        }
+        .btn-scan:disabled {
+            opacity: 0.65;
+            cursor: default;
+        }
+        .btn-scan svg {
+            width: 14px;
+            height: 14px;
+            flex: none;
+        }
+        .btn-scan.spinning svg {
+            animation: spin 0.9s linear infinite;
+        }
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        /* Network List */
+        .ap-list {
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+            max-height: 245px;
+            overflow-y: auto;
+            padding-right: 2px;
+        }
+        .ap-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            width: 100%;
+            text-align: left;
+            padding: 11px 13px;
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--border);
+            background: var(--surface-muted);
+            color: var(--text-body);
+            cursor: pointer;
+            transition: border-color 0.15s ease, background 0.15s ease, transform 0.1s ease;
+        }
+        .ap-item:hover {
+            border-color: var(--alab-blue);
+            background: var(--alab-blue-soft);
+        }
+        .ap-item.selected {
+            border-color: var(--alab-blue);
+            background: var(--alab-blue-soft);
+            box-shadow: 0 0 0 2px var(--alab-blue-ring);
+        }
+        .ap-left {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            min-width: 0;
+            flex: 1;
+        }
+        .ap-ssid {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text);
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        .ap-meta {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex: none;
+            color: var(--text-muted);
+            font-size: 12px;
+        }
+        .signal-bars {
+            display: inline-flex;
+            align-items: flex-end;
+            gap: 2px;
+            height: 14px;
+        }
+        .signal-bars span {
+            width: 3px;
+            border-radius: 1.5px;
+            background: var(--border-strong);
+        }
+        .signal-bars span.on {
+            background: var(--alab-blue);
+        }
+        .signal-bars span:nth-child(1) { height: 4px; }
+        .signal-bars span:nth-child(2) { height: 7px; }
+        .signal-bars span:nth-child(3) { height: 10px; }
+        .signal-bars span:nth-child(4) { height: 14px; }
+
+        .empty-state {
+            text-align: center;
+            padding: 20px 10px;
+            color: var(--text-muted);
+            font-size: 13px;
+        }
+
+        /* Form */
+        .field {
+            margin-bottom: 13px;
+        }
+        .field label {
+            display: block;
+            font-size: 12.5px;
+            font-weight: 600;
+            color: var(--text);
+            margin-bottom: 6px;
+        }
+        .input-wrap {
+            position: relative;
+        }
+        input[type="text"],
+        input[type="password"],
+        select {
+            width: 100%;
+            height: 44px;
+            padding: 0 13px;
+            border: 1.5px solid var(--border);
+            border-radius: var(--radius-sm);
+            background: var(--surface-muted);
+            color: var(--text-body);
+            font-size: 14.5px;
+            outline: none;
+            transition: border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+        }
+        input[type="text"]:focus,
+        input[type="password"]:focus,
+        select:focus {
+            border-color: var(--alab-blue);
+            background: var(--surface);
+            box-shadow: 0 0 0 3px var(--alab-blue-ring);
+        }
+        .input-wrap input {
+            padding-right: 44px;
+        }
+        .toggle-pw {
+            position: absolute;
+            right: 6px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 34px;
+            height: 34px;
+            border: none;
+            background: transparent;
+            color: var(--text-muted);
+            border-radius: 8px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .toggle-pw:hover {
+            color: var(--alab-blue);
+            background: var(--alab-blue-soft);
+        }
+
+        .btn-primary {
+            width: 100%;
+            height: 46px;
+            border: none;
+            border-radius: 11px;
+            background: linear-gradient(135deg, #01479D 0%, #022A65 100%);
+            color: #FFFFFF;
+            font-size: 15px;
+            font-weight: 700;
+            letter-spacing: 0.01em;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            box-shadow: 0 6px 16px rgba(1, 71, 157, 0.28);
+            transition: transform 0.1s ease, filter 0.15s ease, opacity 0.15s ease;
+        }
+        .btn-primary:hover {
+            filter: brightness(1.08);
+        }
+        .btn-primary:active {
+            transform: scale(0.99);
+        }
+        .btn-primary:disabled {
+            opacity: 0.65;
+            cursor: not-allowed;
+        }
+
+        .spinner {
+            width: 16px;
+            height: 16px;
+            border: 2.5px solid rgba(255, 255, 255, 0.35);
+            border-top-color: #FFFFFF;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+            display: none;
+        }
+        .btn-primary.loading .spinner {
+            display: inline-block;
+        }
+
+        /* Alerts */
+        .alert {
+            display: none;
+            padding: 10px 12px;
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: 500;
+            margin-bottom: 13px;
+            line-height: 1.4;
+        }
+        .alert.show { display: block; }
+        .alert.error {
+            background: var(--danger-soft);
+            color: var(--danger);
+            border: 1px solid rgba(200, 30, 30, 0.22);
+        }
+        .alert.success {
+            background: var(--success-soft);
+            color: var(--success);
+            border: 1px solid rgba(15, 138, 75, 0.25);
+        }
+
+        /* Saved Networks */
+        .saved-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            padding: 10px 12px;
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--border);
+            background: var(--surface-muted);
+            margin-bottom: 7px;
+        }
+        .saved-item:last-child { margin-bottom: 0; }
+        .saved-name {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            min-width: 0;
+            font-size: 13.5px;
+            font-weight: 600;
+            color: var(--text);
+        }
+        .saved-name span.ssid-text {
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        .pill-primary {
+            font-size: 10.5px;
+            font-weight: 700;
+            padding: 2px 7px;
+            border-radius: 999px;
+            background: var(--alab-blue-soft);
+            color: var(--alab-blue);
+            flex: none;
+        }
+        .saved-actions {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex: none;
+        }
+        .btn-chip {
+            border: 1px solid var(--border-strong);
+            background: var(--surface);
+            color: var(--text);
+            font-size: 11.5px;
+            font-weight: 600;
+            padding: 5px 9px;
+            border-radius: 7px;
+            cursor: pointer;
+        }
+        .btn-chip:hover {
+            border-color: var(--alab-blue);
+            color: var(--alab-blue);
+        }
+        .btn-chip.danger {
+            color: var(--danger);
+            border-color: rgba(200, 30, 30, 0.30);
+        }
+
+        /* Switch Row (Advanced) */
+        .switch-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 11px 0;
+            border-bottom: 1px solid var(--border);
+        }
+        .switch-row:last-of-type { border-bottom: none; }
+        .switch-label {
+            font-size: 13.5px;
+            font-weight: 600;
+            color: var(--text);
+        }
+        .switch-desc {
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-top: 2px;
+        }
+        input[type="checkbox"] {
+            width: 19px;
+            height: 19px;
+            accent-color: var(--alab-blue);
+            cursor: pointer;
+            flex: none;
+        }
+
+        .hint-24g {
+            margin-top: 10px;
+            font-size: 11.5px;
+            color: var(--text-muted);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .panel { display: none; }
+        .panel.active { display: block; }
+
+        .footer {
+            text-align: center;
+            margin-top: 16px;
+            font-size: 11.5px;
+            color: var(--text-muted);
+        }
+
+        /* Device Tab: Volume & UI Visuals */
+        .vol-value {
+            font-size: 19px;
+            font-weight: 800;
+            color: var(--alab-blue);
+            font-variant-numeric: tabular-nums;
+        }
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 100%;
+            height: 8px;
+            border-radius: 999px;
+            background: var(--border);
+            outline: none;
+            margin: 6px 0 14px;
+            cursor: pointer;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #01479D, #022A65);
+            border: 3px solid #FFFFFF;
+            box-shadow: 0 2px 8px rgba(1, 71, 157, 0.35);
+            cursor: pointer;
+        }
+        .vol-quick {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 7px;
+        }
+        .visual-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+        .visual-card {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            padding: 12px 10px 10px;
+            border-radius: 13px;
+            border: 2px solid var(--border);
+            background: var(--surface-muted);
+            color: var(--text);
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+        .visual-card:hover {
+            border-color: var(--alab-blue);
+        }
+        .visual-card.active {
+            border-color: var(--alab-blue);
+            background: var(--alab-blue-soft);
+            box-shadow: 0 0 0 3px var(--alab-blue-ring);
+        }
+        .visual-thumb {
+            width: 64px;
+            height: 64px;
+            border-radius: 12px;
+            background: #00040B;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 8px;
+            border: 1px solid rgba(59, 130, 246, 0.25);
+        }
+        .visual-name { font-size: 13px; font-weight: 700; color: var(--text); }
+        .visual-desc { font-size: 11px; color: var(--text-muted); margin-top: 2px; line-height: 1.25; }
+    </style>
+</head>
+<body>
+    <div class="page">
+        <header class="brand-header">
+            <div class="brand-logo-wrap">
+                <img class="brand-logo" src="data:image/png;base64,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" alt="A LAB">
+            </div>
+            <span class="edition-badge"><span class="edition-dot"></span>SG Edition</span>
+        </header>
+
+        <nav class="tabs" role="tablist">
+            <button class="tab-btn active" id="tab-wifi" type="button" onclick="switchTab('wifi')">Wi-Fi</button>
+            <button class="tab-btn" id="tab-device" type="button" onclick="switchTab('device')">Device</button>
+            <button class="tab-btn" id="tab-advanced" type="button" onclick="switchTab('advanced')">Advanced</button>
+        </nav>
+
+        <!-- Wi-Fi Panel -->
+        <section class="panel active" id="panel-wifi">
+            <div class="card">
+                <div class="card-head">
+                    <div>
+                        <h2 class="card-title">Available Wi-Fi Networks</h2>
+                        <p class="card-subtitle" id="scan-status">Scanning nearby networks...</p>
+                    </div>
+                    <button class="btn-scan" id="btn-scan" type="button" onclick="scanNetworks(true)">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M21 12a9 9 0 1 1-2.64-6.36"/>
+                            <polyline points="21 3 21 9 15 9"/>
+                        </svg>
+                        <span>Scan</span>
+                    </button>
+                </div>
+                <div class="ap-list" id="ap-list">
+                    <div class="empty-state">Searching for 2.4 GHz Wi-Fi networks...</div>
+                </div>
+                <div class="hint-24g" id="hint-24g" style="display:none;">
+                    <span>Note: ESP32-S3 connects to 2.4 GHz Wi-Fi networks.</span>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-head">
+                    <div>
+                        <h2 class="card-title">Connect to Wi-Fi</h2>
+                        <p class="card-subtitle">Select a network above or enter credentials below</p>
+                    </div>
+                </div>
+
+                <div class="alert error" id="wifi-error"></div>
+
+                <form id="wifi-form" onsubmit="submitWifi(event)">
+                    <div class="field">
+                        <label for="ssid">Wi-Fi Name (SSID)</label>
+                        <input id="ssid" name="ssid" type="text" maxlength="32" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" placeholder="Select or type Wi-Fi SSID" required>
+                    </div>
+
+                    <div class="field">
+                        <label for="password">Password</label>
+                        <div class="input-wrap">
+                            <input id="password" name="password" type="password" maxlength="64" autocomplete="current-password" placeholder="Enter Wi-Fi password (blank if open)">
+                            <button type="button" class="toggle-pw" id="toggle-pw" aria-label="Show password" onclick="togglePassword()">
+                                <svg id="eye-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                                    <circle cx="12" cy="12" r="3"/>
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn-primary" id="btn-connect">
+                        <span class="spinner"></span>
+                        <span id="btn-connect-text">Connect to Wi-Fi</span>
+                    </button>
+                </form>
+            </div>
+
+            <div class="card" id="saved-card" style="display:none;">
+                <div class="card-head">
+                    <div>
+                        <h2 class="card-title">Saved Networks</h2>
+                        <p class="card-subtitle">Device automatically tries saved networks first</p>
+                    </div>
+                </div>
+                <div id="saved-list"></div>
+            </div>
+        </section>
+
+        <!-- Device Panel (Volume & UI Visuals) -->
+        <section class="panel" id="panel-device">
+            <div class="card">
+                <div class="card-head">
+                    <div>
+                        <h2 class="card-title">Speaker Volume</h2>
+                        <p class="card-subtitle">Live audio output level</p>
+                    </div>
+                    <span class="vol-value" id="dev-vol-label">70%</span>
+                </div>
+                <input id="dev-vol-slider" type="range" min="0" max="100" step="1" value="70" oninput="onDevVolumeInput(this.value)" onchange="commitDevVolume(this.value)">
+                <div class="vol-quick">
+                    <button type="button" class="btn-chip" onclick="commitDevVolume(0)">Mute</button>
+                    <button type="button" class="btn-chip" onclick="stepDevVolume(-10)">&minus;10%</button>
+                    <button type="button" class="btn-chip" onclick="stepDevVolume(10)">+10%</button>
+                    <button type="button" class="btn-chip" onclick="commitDevVolume(100)">Max</button>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-head">
+                    <div>
+                        <h2 class="card-title">LCD UI Visual</h2>
+                        <p class="card-subtitle">Choose live screen animation style</p>
+                    </div>
+                </div>
+                <div class="alert success" id="dev-status"></div>
+                <div class="visual-grid">
+                    <button type="button" class="visual-card" data-visual="halo" onclick="selectDevVisual('halo')">
+                        <div class="visual-thumb">
+                            <svg width="48" height="48" viewBox="0 0 64 64">
+                                <defs>
+                                    <radialGradient id="ap-hg" cx="50%" cy="22%" r="65%">
+                                        <stop offset="0%" stop-color="#E8F9FF"/>
+                                        <stop offset="38%" stop-color="#2589FF"/>
+                                        <stop offset="75%" stop-color="#01479D"/>
+                                        <stop offset="100%" stop-color="#4C1D95"/>
+                                    </radialGradient>
+                                </defs>
+                                <circle cx="32" cy="32" r="20" fill="none" stroke="url(#ap-hg)" stroke-width="4.5"/>
+                                <circle cx="32" cy="32" r="20" fill="none" stroke="#38BDF8" stroke-width="8" opacity="0.22"/>
+                                <circle cx="15" cy="24" r="1.5" fill="#E8F9FF"/>
+                                <circle cx="51" cy="38" r="1.8" fill="#BAE6FD"/>
+                            </svg>
+                        </div>
+                        <span class="visual-name">SG Halo</span>
+                        <span class="visual-desc">Orbital plasma ring</span>
+                    </button>
+
+                    <button type="button" class="visual-card" data-visual="vortex" onclick="selectDevVisual('vortex')">
+                        <div class="visual-thumb">
+                            <svg width="48" height="48" viewBox="0 0 64 64">
+                                <g transform="rotate(-28 32 32)">
+                                    <ellipse cx="32" cy="32" rx="23" ry="13" fill="none" stroke="#01479D" stroke-width="5" opacity="0.5"/>
+                                    <ellipse cx="32" cy="32" rx="22" ry="12" fill="none" stroke="#3B9EFF" stroke-width="2.5"/>
+                                    <ellipse cx="32" cy="32" rx="18" ry="10" fill="none" stroke="#E0F2FE" stroke-width="1.6" opacity="0.85"/>
+                                </g>
+                            </svg>
+                        </div>
+                        <span class="visual-name">Plasma Vortex</span>
+                        <span class="visual-desc">3D tilted ribbons</span>
+                    </button>
+
+                    <button type="button" class="visual-card" data-visual="wave" onclick="selectDevVisual('wave')">
+                        <div class="visual-thumb">
+                            <svg width="48" height="48" viewBox="0 0 64 64">
+                                <path d="M6 32 Q18 12 32 32 T58 32" fill="none" stroke="#01479D" stroke-width="5" stroke-linecap="round" opacity="0.65"/>
+                                <path d="M6 32 Q20 48 34 30 T58 32" fill="none" stroke="#38BDF8" stroke-width="2.6" stroke-linecap="round"/>
+                                <path d="M6 32 Q24 18 36 34 T58 32" fill="none" stroke="#E0F2FE" stroke-width="1.6" stroke-linecap="round"/>
+                            </svg>
+                        </div>
+                        <span class="visual-name">Sonic Wave</span>
+                        <span class="visual-desc">Harmonic voice wave</span>
+                    </button>
+
+                    <button type="button" class="visual-card" data-visual="orb" onclick="selectDevVisual('orb')">
+                        <div class="visual-thumb">
+                            <svg width="48" height="48" viewBox="0 0 64 64">
+                                <circle cx="32" cy="32" r="24" fill="none" stroke="#1E6FFF" stroke-width="1.5" opacity="0.35"/>
+                                <circle cx="32" cy="32" r="17" fill="none" stroke="#3B9EFF" stroke-width="2" opacity="0.6"/>
+                                <circle cx="32" cy="32" r="11" fill="#01479D"/>
+                                <line x1="22" y1="29" x2="42" y2="29" stroke="#00040B" stroke-width="1.8"/>
+                                <line x1="22" y1="35" x2="42" y2="35" stroke="#00040B" stroke-width="1.8"/>
+                            </svg>
+                        </div>
+                        <span class="visual-name">A LAB Pulse</span>
+                        <span class="visual-desc">Layered core &amp; ripples</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Advanced Panel -->
+        <section class="panel" id="panel-advanced">
+            <div class="card">
+                <div class="card-head">
+                    <div>
+                        <h2 class="card-title">Advanced Settings</h2>
+                        <p class="card-subtitle">Device network &amp; power parameters</p>
+                    </div>
+                </div>
+
+                <div class="alert" id="adv-status"></div>
+
+                <form id="adv-form" onsubmit="submitAdvanced(event)">
+                    <div class="field" id="field-github-ota">
+                        <label for="github_ota_url">Firmware OTA Endpoint (GitHub Releases)</label>
+                        <input id="github_ota_url" type="text" maxlength="255" placeholder="https://api.github.com/repos/amuthesan/jarvis/releases/latest">
+                    </div>
+
+                    <div class="field" id="field-ota" style="display:none;">
+                        <label for="ota_url">Cloud Voice Backend URL</label>
+                        <input id="ota_url" type="text" maxlength="255" placeholder="https://api.tenclass.net/xiaozhi/ota/">
+                    </div>
+
+                    <div class="field">
+                        <label for="max_tx_power">Wi-Fi Transmit Power</label>
+                        <select id="max_tx_power">
+                            <option value="8">2 dBm (Lowest)</option>
+                            <option value="20">5 dBm</option>
+                            <option value="28">7 dBm</option>
+                            <option value="34">8.5 dBm</option>
+                            <option value="44">11 dBm</option>
+                            <option value="52">13 dBm</option>
+                            <option value="60">15 dBm</option>
+                            <option value="68">17 dBm</option>
+                            <option value="72">18 dBm</option>
+                            <option value="76">19 dBm</option>
+                            <option value="80" selected>20 dBm (Highest / Default)</option>
+                        </select>
+                    </div>
+
+                    <div class="switch-row">
+                        <div>
+                            <div class="switch-label">Remember BSSID</div>
+                            <div class="switch-desc">Lock to a specific access point MAC address</div>
+                        </div>
+                        <input id="remember_bssid" type="checkbox">
+                    </div>
+
+                    <div class="switch-row" id="row-sleep" style="display:none;">
+                        <div>
+                            <div class="switch-label">Power Save Sleep Mode</div>
+                            <div class="switch-desc">Enable light sleep when idle</div>
+                        </div>
+                        <input id="sleep_mode" type="checkbox">
+                    </div>
+
+                    <div style="margin-top:16px;">
+                        <button type="submit" class="btn-primary" id="btn-adv-save">
+                            <span class="spinner"></span>
+                            <span>Save Settings</span>
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </section>
+
+        <footer class="footer">
+            A LAB &bull; SG Edition &bull; Wake Word: &ldquo;SG&rdquo;
+        </footer>
+    </div>
+
+    <script>
+        let selectedSsid = '';
+        let isSubmitting = false;
+        let pollTimer = null;
+
+        let devVolume = 70;
+        let devVisual = 'halo';
+
+        function switchTab(tab) {
+            document.getElementById('tab-wifi').classList.toggle('active', tab === 'wifi');
+            document.getElementById('tab-device').classList.toggle('active', tab === 'device');
+            document.getElementById('tab-advanced').classList.toggle('active', tab === 'advanced');
+            document.getElementById('panel-wifi').classList.toggle('active', tab === 'wifi');
+            document.getElementById('panel-device').classList.toggle('active', tab === 'device');
+            document.getElementById('panel-advanced').classList.toggle('active', tab === 'advanced');
+            if (tab === 'device') {
+                loadDeviceSettings();
+            } else if (tab === 'advanced') {
+                loadAdvancedConfig();
+            }
+        }
+
+        function updateDevVolumeUI(val) {
+            devVolume = Math.max(0, Math.min(100, parseInt(val, 10) || 0));
+            document.getElementById('dev-vol-slider').value = devVolume;
+            document.getElementById('dev-vol-label').textContent = devVolume + '%';
+        }
+
+        function onDevVolumeInput(val) {
+            updateDevVolumeUI(val);
+        }
+
+        function stepDevVolume(delta) {
+            commitDevVolume(devVolume + delta);
+        }
+
+        function updateDevVisualUI(style) {
+            devVisual = style || 'halo';
+            document.querySelectorAll('#panel-device .visual-card').forEach(el => {
+                el.classList.toggle('active', el.dataset.visual === devVisual);
+            });
+        }
+
+        async function loadDeviceSettings() {
+            try {
+                const res = await fetch('/device/settings?_=' + Date.now(), { cache: 'no-store' });
+                if (!res.ok) return;
+                const data = await res.json();
+                if (typeof data.volume === 'number') updateDevVolumeUI(data.volume);
+                if (typeof data.visual === 'string') updateDevVisualUI(data.visual);
+            } catch (e) {}
+        }
+
+        async function postDeviceSettings(payload, msg) {
+            const st = document.getElementById('dev-status');
+            try {
+                const res = await fetch('/device/settings', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                if (res.ok && msg) {
+                    st.textContent = msg;
+                    st.classList.add('show');
+                    setTimeout(() => st.classList.remove('show'), 1800);
+                }
+            } catch (e) {}
+        }
+
+        async function commitDevVolume(val) {
+            updateDevVolumeUI(val);
+            await postDeviceSettings({ volume: devVolume }, 'Speaker volume set to ' + devVolume + '%');
+        }
+
+        async function selectDevVisual(style) {
+            updateDevVisualUI(style);
+            const names = { halo: 'SG Halo', vortex: 'Plasma Vortex', wave: 'Sonic Wave', orb: 'A LAB Pulse' };
+            await postDeviceSettings({ visual: style }, 'LCD Visual changed to ' + (names[style] || style));
+        }
+
+        function rssiToBars(rssi) {
+            if (rssi >= -55) return 4;
+            if (rssi >= -68) return 3;
+            if (rssi >= -80) return 2;
+            return 1;
+        }
+
+        function escapeHtml(str) {
+            const div = document.createElement('div');
+            div.textContent = str;
+            return div.innerHTML;
+        }
+
+        function renderSignalBars(rssi) {
+            const level = rssiToBars(rssi);
+            let html = '<span class="signal-bars" title="' + rssi + ' dBm">';
+            for (let i = 1; i <= 4; i++) {
+                html += '<span class="' + (i <= level ? 'on' : '') + '"></span>';
+            }
+            html += '</span>';
+            return html;
+        }
+
+        function renderLockIcon(authmode) {
+            if (!authmode || authmode === 0) return '';
+            return '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" title="Secured"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>';
+        }
+
+        function selectNetwork(ssid, authmode) {
+            selectedSsid = ssid;
+            const ssidInput = document.getElementById('ssid');
+            const pwInput = document.getElementById('password');
+            ssidInput.value = ssid;
+
+            document.querySelectorAll('.ap-item').forEach(el => {
+                el.classList.toggle('selected', el.dataset.ssid === ssid);
+            });
+
+            hideError();
+            if (authmode === 0) {
+                pwInput.value = '';
+                pwInput.placeholder = 'Open network (no password required)';
+            } else {
+                pwInput.placeholder = 'Enter password for ' + ssid;
+                pwInput.focus();
+            }
+        }
+
+        async function scanNetworks(manualRefresh) {
+            if (isSubmitting) return;
+            const btn = document.getElementById('btn-scan');
+            const status = document.getElementById('scan-status');
+            if (manualRefresh) {
+                btn.classList.add('spinning');
+                btn.disabled = true;
+                status.textContent = 'Scanning nearby networks...';
+            }
+            try {
+                const url = manualRefresh ? '/scan?refresh=1&_=' + Date.now() : '/scan?_=' + Date.now();
+                const res = await fetch(url, { cache: 'no-store' });
+                if (!res.ok) throw new Error('Scan request failed');
+                const data = await res.json();
+
+                document.getElementById('hint-24g').style.display = data.support_5g ? 'none' : 'flex';
+                renderApList(data.aps || []);
+
+                if (manualRefresh) {
+                    setTimeout(() => {
+                        btn.classList.remove('spinning');
+                        btn.disabled = false;
+                        scanNetworks(false);
+                    }, 2200);
+                }
+            } catch (e) {
+                if (manualRefresh) {
+                    btn.classList.remove('spinning');
+                    btn.disabled = false;
+                }
+                status.textContent = 'Tap Scan to retry';
+            }
+        }
+
+        function renderApList(aps) {
+            const list = document.getElementById('ap-list');
+            const status = document.getElementById('scan-status');
+
+            if (!aps.length) {
+                status.textContent = 'Searching for networks...';
+                list.innerHTML = '<div class="empty-state">No networks found yet. Tap Scan to refresh.</div>';
+                return;
+            }
+
+            status.textContent = aps.length + ' network' + (aps.length === 1 ? '' : 's') + ' found — tap to select';
+            list.innerHTML = '';
+            aps.forEach(ap => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'ap-item' + (ap.ssid === selectedSsid ? ' selected' : '');
+                btn.dataset.ssid = ap.ssid;
+                btn.onclick = () => selectNetwork(ap.ssid, ap.authmode);
+                btn.innerHTML =
+                    '<div class="ap-left"><span class="ap-ssid">' + escapeHtml(ap.ssid) + '</span></div>' +
+                    '<div class="ap-meta">' + renderLockIcon(ap.authmode) + renderSignalBars(ap.rssi) + '</div>';
+                list.appendChild(btn);
+            });
+        }
+
+        async function loadSavedList() {
+            try {
+                const res = await fetch('/saved/list?_=' + Date.now(), { cache: 'no-store' });
+                if (!res.ok) return;
+                const list = await res.json();
+                const card = document.getElementById('saved-card');
+                const container = document.getElementById('saved-list');
+
+                if (!Array.isArray(list) || list.length === 0) {
+                    card.style.display = 'none';
+                    return;
+                }
+
+                card.style.display = 'block';
+                container.innerHTML = '';
+                list.forEach((ssid, index) => {
+                    const row = document.createElement('div');
+                    row.className = 'saved-item';
+                    row.innerHTML =
+                        '<div class="saved-name">' +
+                            '<span class="ssid-text">' + escapeHtml(ssid) + '</span>' +
+                            (index === 0 ? '<span class="pill-primary">Primary</span>' : '') +
+                        '</div>' +
+                        '<div class="saved-actions">' +
+                            (index > 0 ? '<button type="button" class="btn-chip" onclick="setDefaultSaved(' + index + ')">Set Primary</button>' : '') +
+                            '<button type="button" class="btn-chip danger" onclick="deleteSaved(' + index + ')">Remove</button>' +
+                        '</div>';
+                    container.appendChild(row);
+                });
+            } catch (e) {
+                // ignore
+            }
+        }
+
+        async function setDefaultSaved(index) {
+            await fetch('/saved/set_default?index=' + index);
+            loadSavedList();
+        }
+
+        async function deleteSaved(index) {
+            await fetch('/saved/delete?index=' + index);
+            loadSavedList();
+        }
+
+        function togglePassword() {
+            const input = document.getElementById('password');
+            const isHidden = input.type === 'password';
+            input.type = isHidden ? 'text' : 'password';
+            document.getElementById('toggle-pw').setAttribute('aria-label', isHidden ? 'Hide password' : 'Show password');
+        }
+
+        function showError(msg) {
+            const el = document.getElementById('wifi-error');
+            el.textContent = msg;
+            el.classList.add('show');
+        }
+
+        function hideError() {
+            const el = document.getElementById('wifi-error');
+            el.classList.remove('show');
+        }
+
+        async function submitWifi(e) {
+            e.preventDefault();
+            if (isSubmitting) return;
+
+            const ssid = document.getElementById('ssid').value.trim();
+            const password = document.getElementById('password').value;
+            if (!ssid) {
+                showError('Please select or enter a Wi-Fi network name.');
+                return;
+            }
+
+            isSubmitting = true;
+            hideError();
+            const btn = document.getElementById('btn-connect');
+            const btnText = document.getElementById('btn-connect-text');
+            btn.disabled = true;
+            btn.classList.add('loading');
+            btnText.textContent = 'Connecting to ' + ssid + '...';
+
+            try {
+                const res = await fetch('/submit', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ ssid: ssid, password: password })
+                });
+                const data = await res.json();
+                if (data.success) {
+                    window.location.href = '/done.html?ssid=' + encodeURIComponent(ssid);
+                    return;
+                }
+                showError(data.error || 'Could not connect. Please verify the Wi-Fi password and try again.');
+            } catch (err) {
+                showError('Connection check failed. Make sure you are still connected to the device hotspot.');
+            } finally {
+                isSubmitting = false;
+                btn.disabled = false;
+                btn.classList.remove('loading');
+                btnText.textContent = 'Connect to Wi-Fi';
+            }
+        }
+
+        async function loadAdvancedConfig() {
+            try {
+                const res = await fetch('/advanced/config?_=' + Date.now(), { cache: 'no-store' });
+                if (!res.ok) return;
+                const cfg = await res.json();
+                document.getElementById('github_ota_url').value = cfg.github_ota_url || '';
+                if (cfg.show_ota_config) {
+                    document.getElementById('field-ota').style.display = 'block';
+                    document.getElementById('ota_url').value = cfg.ota_url || '';
+                }
+                if (typeof cfg.max_tx_power === 'number') {
+                    const sel = document.getElementById('max_tx_power');
+                    let best = sel.options[sel.options.length - 1].value;
+                    let bestDiff = 999;
+                    for (const opt of sel.options) {
+                        const diff = Math.abs(parseInt(opt.value, 10) - cfg.max_tx_power);
+                        if (diff < bestDiff) { bestDiff = diff; best = opt.value; }
+                    }
+                    sel.value = best;
+                }
+                document.getElementById('remember_bssid').checked = !!cfg.remember_bssid;
+                if (cfg.show_sleep_config) {
+                    document.getElementById('row-sleep').style.display = 'flex';
+                    document.getElementById('sleep_mode').checked = !!cfg.sleep_mode;
+                }
+            } catch (e) {
+                // ignore
+            }
+        }
+
+        async function submitAdvanced(e) {
+            e.preventDefault();
+            const status = document.getElementById('adv-status');
+            const btn = document.getElementById('btn-adv-save');
+            btn.disabled = true;
+            btn.classList.add('loading');
+            status.className = 'alert';
+
+            const payload = {
+                github_ota_url: document.getElementById('github_ota_url').value.trim(),
+                max_tx_power: parseInt(document.getElementById('max_tx_power').value, 10),
+                remember_bssid: document.getElementById('remember_bssid').checked
+            };
+            if (document.getElementById('field-ota').style.display !== 'none') {
+                payload.ota_url = document.getElementById('ota_url').value.trim();
+            }
+            if (document.getElementById('row-sleep').style.display !== 'none') {
+                payload.sleep_mode = document.getElementById('sleep_mode').checked;
+            }
+
+            try {
+                const res = await fetch('/advanced/submit', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                const data = await res.json();
+                if (data.success) {
+                    status.textContent = 'Advanced settings saved.';
+                    status.className = 'alert success show';
+                } else {
+                    status.textContent = data.error || 'Failed to save settings.';
+                    status.className = 'alert error show';
+                }
+            } catch (err) {
+                status.textContent = 'Failed to communicate with device.';
+                status.className = 'alert error show';
+            } finally {
+                btn.disabled = false;
+                btn.classList.remove('loading');
+            }
+        }
+
+        window.addEventListener('load', () => {
+            scanNetworks(false);
+            loadSavedList();
+            pollTimer = setInterval(() => {
+                if (!isSubmitting && document.getElementById('panel-wifi').classList.contains('active')) {
+                    scanNetworks(false);
+                }
+            }, 6000);
+        });
+    </script>
+</body>
+</html>

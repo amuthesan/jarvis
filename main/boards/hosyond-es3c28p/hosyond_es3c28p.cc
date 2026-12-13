@@ -7,21 +7,17 @@
 #include "led/single_led.h"
 #include "config.h"
 #include "mcp_server.h"
-#include "arkbot_client.h"
 #include "jarvis_lcd_display.h"
 #include "adc_battery_monitor.h"
 #include "power_save_timer.h"
 #include "aht20.h"
 #include "bmp280.h"
 #include "settings.h"
-#include "meshtastic_client.h"
 #include "assets/lang_config.h"
 
 #include <cmath>
 #include <esp_log.h>
-#include <sstream>
-#include <iomanip>
-#include <esp_mp3_dec.h>
+#include <algorithm>
 
 #include <esp_lcd_panel_vendor.h>
 #include <driver/i2c_master.h>
@@ -388,137 +384,6 @@ private:
     void InitializeTools() {
         auto& mcp_server = McpServer::GetInstance();
 
-        mcp_server.AddTool("self.arkbot.sit", "Make ARKBOT robot sit down (mechanical rest pose)", PropertyList(),
-            [](const PropertyList& properties) -> ReturnValue {
-                ESP_LOGI(TAG, "MCP tool called: self.arkbot.sit");
-                ArkbotClient::GetInstance().Sit();
-                return "ARKBOT command 'sit' dispatched successfully";
-            });
-
-        mcp_server.AddTool("self.arkbot.stand", "Make ARKBOT robot stand up (normal standing pose)", PropertyList(),
-            [](const PropertyList& properties) -> ReturnValue {
-                ESP_LOGI(TAG, "MCP tool called: self.arkbot.stand");
-                ArkbotClient::GetInstance().Stand();
-                return "ARKBOT command 'stand' dispatched successfully";
-            });
-
-        mcp_server.AddTool("self.arkbot.cyber_twerk", "Make ARKBOT robot perform the cyber twerk dance", PropertyList(),
-            [](const PropertyList& properties) -> ReturnValue {
-                ESP_LOGI(TAG, "MCP tool called: self.arkbot.cyber_twerk");
-                ArkbotClient::GetInstance().CyberTwerk();
-                return "ARKBOT cyber twerk dance triggered successfully";
-            });
-
-        mcp_server.AddTool("self.arkbot.hula_dance", "Make ARKBOT robot perform the hula hoop dance", PropertyList(),
-            [](const PropertyList& properties) -> ReturnValue {
-                ESP_LOGI(TAG, "MCP tool called: self.arkbot.hula_dance");
-                ArkbotClient::GetInstance().HulaDance();
-                return "ARKBOT hula hoop dance triggered successfully";
-            });
-
-        mcp_server.AddTool("self.arkbot.moonwalk_glide", "Make ARKBOT robot perform the moonwalk glide movement", PropertyList(),
-            [](const PropertyList& properties) -> ReturnValue {
-                ESP_LOGI(TAG, "MCP tool called: self.arkbot.moonwalk_glide");
-                ArkbotClient::GetInstance().MoonwalkGlide();
-                return "ARKBOT moonwalk glide triggered successfully";
-            });
-
-        mcp_server.AddTool("self.arkbot.body_wave", "Make ARKBOT robot perform a body or hand wave gesture",
-            PropertyList({
-                Property("steps", kPropertyTypeInteger, 3, 1, 10),
-            }),
-            [](const PropertyList& properties) -> ReturnValue {
-                int steps = properties["steps"].value<int>();
-                ESP_LOGI(TAG, "MCP tool called: self.arkbot.body_wave steps=%d", steps);
-                ArkbotClient::GetInstance().BodyWave(steps);
-                return "ARKBOT body wave gesture triggered successfully";
-            });
-
-        mcp_server.AddTool("self.arkbot.turn_back", "Make ARKBOT robot turn 180 degrees to the right to face backward", PropertyList(),
-            [](const PropertyList& properties) -> ReturnValue {
-                ESP_LOGI(TAG, "MCP tool called: self.arkbot.turn_back");
-                ArkbotClient::GetInstance().Turn180Right();
-                return "ARKBOT 180-degree turn right triggered successfully";
-            });
-
-        mcp_server.AddTool("self.arkbot.step_back", "Make ARKBOT robot move backward (default 3 steps)",
-            PropertyList({
-                Property("steps", kPropertyTypeInteger, 3, 1, 20),
-            }),
-            [](const PropertyList& properties) -> ReturnValue {
-                int steps = properties["steps"].value<int>();
-                ESP_LOGI(TAG, "MCP tool called: self.arkbot.step_back steps=%d", steps);
-                ArkbotClient::GetInstance().StepBack(steps);
-                return "ARKBOT step back (" + std::to_string(steps) + " steps) triggered successfully";
-            });
-
-        mcp_server.AddTool("self.arkbot.step_forward", "Make ARKBOT robot move forward (default 3 steps)",
-            PropertyList({
-                Property("steps", kPropertyTypeInteger, 3, 1, 20),
-            }),
-            [](const PropertyList& properties) -> ReturnValue {
-                int steps = properties["steps"].value<int>();
-                ESP_LOGI(TAG, "MCP tool called: self.arkbot.step_forward steps=%d", steps);
-                ArkbotClient::GetInstance().StepForward(steps);
-                return "ARKBOT step forward (" + std::to_string(steps) + " steps) triggered successfully";
-            });
-
-        mcp_server.AddTool("self.arkbot.stand_high", "Make ARKBOT robot stand high in tall stance", PropertyList(),
-            [](const PropertyList& properties) -> ReturnValue {
-                ESP_LOGI(TAG, "MCP tool called: self.arkbot.stand_high");
-                ArkbotClient::GetInstance().StandHigh();
-                return "ARKBOT stand high stance triggered successfully";
-            });
-
-        mcp_server.AddTool("self.arkbot.stand_low", "Make ARKBOT robot stand low in crouched stance", PropertyList(),
-            [](const PropertyList& properties) -> ReturnValue {
-                ESP_LOGI(TAG, "MCP tool called: self.arkbot.stand_low");
-                ArkbotClient::GetInstance().StandLow();
-                return "ARKBOT stand low stance triggered successfully";
-            });
-
-        mcp_server.AddTool("self.arkbot.stand_at_ease", "Make ARKBOT robot stand at ease in neutral stance", PropertyList(),
-            [](const PropertyList& properties) -> ReturnValue {
-                ESP_LOGI(TAG, "MCP tool called: self.arkbot.stand_at_ease");
-                ArkbotClient::GetInstance().StandAtEase();
-                return "ARKBOT stand at ease triggered successfully";
-            });
-
-        mcp_server.AddTool("self.arkbot.action",
-            "Send a movement or dance action to ARKBOT robot. Supported actions: sit, stand, stand_high, set_height_low, turn_180_right, dance_twerk, dance_hula, dance_moonwalk, wave, forward, backward, turn_left, turn_right, stop",
-            PropertyList({
-                Property("action", kPropertyTypeString, "sit"),
-                Property("steps", kPropertyTypeInteger, 1, 1, 20),
-            }),
-            [](const PropertyList& properties) -> ReturnValue {
-                std::string action = properties["action"].value<std::string>();
-                int steps = properties["steps"].value<int>();
-                ESP_LOGI(TAG, "MCP tool called: self.arkbot.action action=%s steps=%d", action.c_str(), steps);
-                ArkbotClient::GetInstance().SendAction(action, steps, 1.0f);
-                return "ARKBOT action '" + action + "' dispatched successfully";
-            });
-
-        mcp_server.AddTool("self.arkbot.scan",
-            "Scan local network and automatically find and match with ARKBOT quadruped robot",
-            PropertyList(),
-            [](const PropertyList& properties) -> ReturnValue {
-                ESP_LOGI(TAG, "MCP tool called: self.arkbot.scan");
-                ArkbotClient::GetInstance().StartScanAsync();
-                return "Scanning local network for ARKBOT...";
-            });
-
-        mcp_server.AddTool("self.arkbot.set_host",
-            "Configure ARKBOT robot network address (URL/IP) (e.g. http://192.168.1.17)",
-            PropertyList({
-                Property("host", kPropertyTypeString, "http://192.168.1.17")
-            }),
-            [](const PropertyList& properties) -> ReturnValue {
-                std::string host = properties["host"].value<std::string>();
-                ESP_LOGI(TAG, "MCP tool called: self.arkbot.set_host host=%s", host.c_str());
-                ArkbotClient::GetInstance().SetHost(host);
-                return "ARKBOT host updated to: " + host;
-            });
-
         mcp_server.AddTool("self.environment.get_sensor_data",
             "Read current calibrated temperature, relative humidity, barometric pressure, and altitude from connected AHT20 and BMP280 environmental sensors.\n"
             "Use this tool whenever the user asks about room temperature, humidity, atmospheric pressure, altitude, or environmental weather conditions.",
@@ -591,255 +456,20 @@ private:
                 return "Failed to calibrate: sensor not available or reading failed";
             });
 
-        // Meshtastic Tools
-        mcp_server.AddTool("self.meshtastic.send_message",
-            "Send a text message over the local Meshtastic LoRa mesh network.\n"
-            "- To broadcast to the primary channel, set 'to' to 'broadcast' or leave blank.\n"
-            "- To send a Direct Message (DM), set 'to' to the destination node's name (e.g. 'PiKa_3368') or node hex ID (e.g. '!b2a73368').",
+        mcp_server.AddTool("self.screen.set_visual_style",
+            "Change the live AI visual animation style on the LCD screen. Supported styles: 'halo' (SG Halo plasma ring), 'vortex' (3D tilted Plasma Vortex), 'wave' (Sonic Wave ribbons), 'orb' (A LAB Pulse).",
             PropertyList({
-                Property("text", kPropertyTypeString, "Hello from J.A.R.V.I.S."),
-                Property("to", kPropertyTypeString, "broadcast"),
-                Property("channel", kPropertyTypeInteger, 0, 0, 7)
+                Property("style", kPropertyTypeString, "halo")
             }),
-            [](const PropertyList& properties) -> ReturnValue {
-                std::string text = properties["text"].value<std::string>();
-                std::string to_target = properties["to"].value<std::string>();
-                int channel = properties["channel"].value<int>();
-
-                ESP_LOGI(TAG, "MCP tool called: self.meshtastic.send_message text='%s' to='%s' chan=%d",
-                         text.c_str(), to_target.c_str(), channel);
-
-                auto& mesh = MeshtasticClient::GetInstance();
-                if (!mesh.IsConnected()) {
-                    return "Failed: Meshtastic radio at " + mesh.GetHost() + " is not connected.";
+            [this](const PropertyList& properties) -> ReturnValue {
+                std::string style = properties["style"].value<std::string>();
+                ESP_LOGI(TAG, "MCP tool called: self.screen.set_visual_style style=%s", style.c_str());
+                if (display_) {
+                    display_->SetVisualStyle(style);
+                    return "LCD visual style changed to '" + display_->GetVisualStyle() + "'";
                 }
-
-                uint32_t to_num = 0xFFFFFFFF;
-                if (!to_target.empty() && to_target != "broadcast" && to_target != "all") {
-                    to_num = mesh.FindNodeByName(to_target);
-                    if (to_num == 0) {
-                        return "Failed: Destination node '" + to_target + "' could not be found in the local Mesh node database.";
-                    }
-                }
-
-                bool ok = mesh.SendTextMessage(text, to_num, static_cast<uint8_t>(channel));
-                if (ok) {
-                    if (to_num == 0xFFFFFFFF) {
-                        return "Meshtastic broadcast message dispatched successfully on channel " + std::to_string(channel) + ": '" + text + "'";
-                    } else {
-                        return "Meshtastic Direct Message dispatched successfully to " + to_target + ": '" + text + "'";
-                    }
-                }
-                return "Failed: Socket error transmitting message to Meshtastic radio.";
+                return "Display not available";
             });
-
-        mcp_server.AddTool("self.meshtastic.get_recent_messages",
-            "Retrieve and read recent messages received or sent on the Meshtastic LoRa mesh network.\n"
-            "Use this tool when the user asks to read, check, hear, or list incoming Meshtastic radio messages, direct messages (DM), or mesh channel communications. Read out the sender name, whether it is a Direct Message or Primary Channel, and the message content clearly.",
-            PropertyList({
-                Property("limit", kPropertyTypeInteger, 5, 1, 20)
-            }),
-            [](const PropertyList& properties) -> ReturnValue {
-                int limit = properties["limit"].value<int>();
-                ESP_LOGI(TAG, "MCP tool called: self.meshtastic.get_recent_messages limit=%d", limit);
-
-                auto& mesh = MeshtasticClient::GetInstance();
-                auto messages = mesh.GetRecentMessages(limit);
-
-                cJSON* root = cJSON_CreateObject();
-                cJSON_AddBoolToObject(root, "connected", mesh.IsConnected());
-                cJSON_AddStringToObject(root, "node_name", mesh.GetMyNodeName().c_str());
-                cJSON_AddNumberToObject(root, "message_count", (int)messages.size());
-
-                cJSON* arr = cJSON_CreateArray();
-                for (const auto& msg : messages) {
-                    cJSON* item = cJSON_CreateObject();
-                    cJSON_AddStringToObject(item, "from", msg.sender_name.c_str());
-                    cJSON_AddStringToObject(item, "text", msg.text.c_str());
-                    cJSON_AddStringToObject(item, "type", msg.is_dm ? "Direct Message" : "Primary Channel");
-                    cJSON_AddNumberToObject(item, "channel", msg.channel);
-                    if (msg.rx_snr != 0.0f) {
-                        cJSON_AddNumberToObject(item, "snr_db", roundf(msg.rx_snr * 10.0f) / 10.0f);
-                    }
-                    cJSON_AddItemToArray(arr, item);
-                }
-                cJSON_AddItemToObject(root, "messages", arr);
-
-                char* str = cJSON_PrintUnformatted(root);
-                std::string res(str);
-                cJSON_free(str);
-                cJSON_Delete(root);
-                return res;
-            });
-
-        mcp_server.AddTool("self.meshtastic.get_node_status",
-            "Check the status and health of the connected Meshtastic radio node, including connection state, host IP, node identity, and visible neighbor nodes in the mesh.",
-            PropertyList(),
-            [](const PropertyList& properties) -> ReturnValue {
-                ESP_LOGI(TAG, "MCP tool called: self.meshtastic.get_node_status");
-                auto& mesh = MeshtasticClient::GetInstance();
-
-                cJSON* root = cJSON_CreateObject();
-                cJSON_AddBoolToObject(root, "connected", mesh.IsConnected());
-                cJSON_AddStringToObject(root, "host", mesh.GetHost().c_str());
-                cJSON_AddNumberToObject(root, "port", mesh.GetPort());
-                cJSON_AddStringToObject(root, "my_node_name", mesh.GetMyNodeName().c_str());
-                char num_buf[16];
-                snprintf(num_buf, sizeof(num_buf), "!%08x", (unsigned int)mesh.GetMyNodeNum());
-                cJSON_AddStringToObject(root, "my_node_id", num_buf);
-
-                auto nodes = mesh.GetNodes();
-                cJSON_AddNumberToObject(root, "total_nodes_in_mesh", (int)nodes.size());
-                cJSON* nodes_arr = cJSON_CreateArray();
-                int count = 0;
-                for (const auto& n : nodes) {
-                    if (++count > 5) break;
-                    cJSON* nobj = cJSON_CreateObject();
-                    cJSON_AddStringToObject(nobj, "long_name", n.long_name.c_str());
-                    cJSON_AddStringToObject(nobj, "short_name", n.short_name.c_str());
-                    snprintf(num_buf, sizeof(num_buf), "!%08x", (unsigned int)n.num);
-                    cJSON_AddStringToObject(nobj, "id", num_buf);
-                    cJSON_AddItemToArray(nodes_arr, nobj);
-                }
-                cJSON_AddItemToObject(root, "sample_nodes", nodes_arr);
-
-                char* str = cJSON_PrintUnformatted(root);
-                std::string res(str);
-                cJSON_free(str);
-                cJSON_Delete(root);
-                return res;
-            });
-
-        mcp_server.AddTool("self.meshtastic.set_host",
-            "Update the IP address or hostname of the local Meshtastic node (default 192.168.1.17).",
-            PropertyList({
-                Property("host", kPropertyTypeString, "192.168.1.17"),
-                Property("port", kPropertyTypeInteger, 4403, 1, 65535)
-            }),
-            [](const PropertyList& properties) -> ReturnValue {
-                std::string host = properties["host"].value<std::string>();
-                int port = properties["port"].value<int>();
-                ESP_LOGI(TAG, "MCP tool called: self.meshtastic.set_host host=%s port=%d", host.c_str(), port);
-                MeshtasticClient::GetInstance().SetHost(host, port);
-                return "Meshtastic node host updated to: " + host + ":" + std::to_string(port);
-            });
-    }
-
-private:
-    static std::string MeshUrlEncode(const std::string& value) {
-        std::ostringstream escaped;
-        escaped.fill('0');
-        escaped << std::hex;
-        for (char c : value) {
-            if (isalnum((unsigned char)c) || c == '-' || c == '_' || c == '.' || c == '~') {
-                escaped << c;
-            } else if (c == ' ') {
-                escaped << '+';
-            } else {
-                escaped << '%' << std::setw(2) << ((int)(unsigned char)c);
-            }
-        }
-        return escaped.str();
-    }
-
-    static void MeshtasticTtsTask(void* param) {
-        std::unique_ptr<std::string> text_ptr(static_cast<std::string*>(param));
-        std::string text = *text_ptr;
-
-        // 1. Wait 500ms for incoming alert chime (OGG_POPUP) to complete
-        vTaskDelay(pdMS_TO_TICKS(500));
-
-        // Limit text length to fit Google Translate TTS query limits cleanly (~160 chars)
-        if (text.length() > 160) {
-            text = text.substr(0, 157) + "...";
-        }
-
-        std::string encoded = MeshUrlEncode(text);
-        std::string url = "http://translate.google.com/translate_tts?ie=UTF-8&tl=en&client=tw-ob&q=" + encoded;
-
-        auto http = Board::GetInstance().GetNetwork()->CreateHttp(0);
-        if (!http) {
-            ESP_LOGW("MeshTTS", "Network interface not available for TTS");
-            vTaskDelete(nullptr);
-            return;
-        }
-
-        http->SetTimeout(6000);
-        http->SetHeader("User-Agent", "Mozilla/5.0");
-        if (!http->Open("GET", url)) {
-            ESP_LOGW("MeshTTS", "Failed to connect to TTS service");
-            vTaskDelete(nullptr);
-            return;
-        }
-
-        int status = http->GetStatusCode();
-        if (status < 200 || status >= 300) {
-            ESP_LOGW("MeshTTS", "TTS server returned HTTP %d", status);
-            vTaskDelete(nullptr);
-            return;
-        }
-
-        void* mp3_dec = nullptr;
-        esp_audio_err_t err = esp_mp3_dec_open(nullptr, 0, &mp3_dec);
-        if (err != ESP_AUDIO_ERR_OK || mp3_dec == nullptr) {
-            ESP_LOGE("MeshTTS", "Failed to open MP3 decoder: %d", err);
-            vTaskDelete(nullptr);
-            return;
-        }
-
-        auto codec = Board::GetInstance().GetAudioCodec();
-        codec->EnableOutput(true);
-
-        std::vector<uint8_t> in_buffer(4096);
-        std::vector<int16_t> pcm_out(2048);
-        size_t in_len = 0;
-
-        while (true) {
-            int read_len = http->Read((char*)in_buffer.data() + in_len, in_buffer.size() - in_len);
-            if (read_len <= 0 && in_len == 0) {
-                break;
-            }
-            if (read_len > 0) {
-                in_len += read_len;
-            }
-
-            while (in_len > 0) {
-                esp_audio_dec_in_raw_t raw = {
-                    .buffer = in_buffer.data(),
-                    .len = (uint32_t)in_len,
-                    .consumed = 0,
-                    .frame_recover = ESP_AUDIO_DEC_RECOVERY_NONE,
-                };
-                esp_audio_dec_out_frame_t out_frame = {
-                    .buffer = (uint8_t*)pcm_out.data(),
-                    .len = (uint32_t)(pcm_out.size() * sizeof(int16_t)),
-                    .decoded_size = 0,
-                };
-                esp_audio_dec_info_t dec_info = {};
-                esp_audio_err_t ret = esp_mp3_dec_decode(mp3_dec, &raw, &out_frame, &dec_info);
-
-                if (raw.consumed > 0) {
-                    memmove(in_buffer.data(), in_buffer.data() + raw.consumed, in_len - raw.consumed);
-                    in_len -= raw.consumed;
-                }
-
-                if (ret == ESP_AUDIO_ERR_OK && out_frame.decoded_size > 0) {
-                    int samples = out_frame.decoded_size / sizeof(int16_t);
-                    std::vector<int16_t> pcm_chunk(pcm_out.data(), pcm_out.data() + samples);
-                    codec->OutputData(pcm_chunk);
-                } else if (raw.consumed == 0) {
-                    break;
-                }
-            }
-
-            if (read_len <= 0) {
-                break;
-            }
-        }
-
-        esp_mp3_dec_close(mp3_dec);
-        ESP_LOGI("MeshTTS", "Message voice readout completed successfully");
-        vTaskDelete(nullptr);
     }
 
 public:
@@ -854,50 +484,7 @@ public:
         InitializeButtons();
         InitializePowerSaveTimer();
         InitializeTools();
-        ArkbotClient::GetInstance().Init();
         GetBacklight()->SetBrightness(BACKLIGHT_ACTIVE_BRIGHTNESS);
-
-        // Initialize Meshtastic client connected to PiKa_3368 node
-        MeshtasticClient::GetInstance().Init("192.168.1.17", 4403);
-        MeshtasticClient::GetInstance().SetOnMessageReceived([this](const MeshtasticMessage& msg) {
-            ESP_LOGI(TAG, "New Meshtastic message: [%s] from %s: '%s'",
-                     msg.is_dm ? "DM" : "PRIMARY", msg.sender_name.c_str(), msg.text.c_str());
-
-            // 1. Play incoming message alert sound immediately
-            Application::GetInstance().PlaySound(Lang::Sounds::OGG_POPUP);
-
-            // 2. Display on LCD HUD and hide Arc Reactor
-            if (display_ != nullptr) {
-                display_->ShowMeshtasticMessage(msg.sender_name.c_str(), msg.text.c_str(), msg.is_dm, msg.rx_snr);
-                display_->SetChatMessage(msg.sender_name.c_str(), msg.text.c_str());
-            }
-
-            // 3. Read out message after notification tone
-            std::string announce;
-            if (msg.is_dm) {
-                announce = "David you have message from " + msg.sender_name + ". " + msg.text;
-            } else {
-                announce = "David you have message from Mesh Channel. " + msg.text;
-            }
-            auto* text_ptr = new std::string(announce);
-            xTaskCreate(MeshtasticTtsTask, "mesh_tts", 8192, text_ptr, 3, nullptr);
-        });
-    }
-
-    virtual void SetNetworkEventCallback(NetworkEventCallback callback) override {
-        WifiBoard::SetNetworkEventCallback([this, cb = std::move(callback)](NetworkEvent event, const std::string& data) {
-            if (event == NetworkEvent::Connected) {
-                ESP_LOGI(TAG, "Wi-Fi connected (%s), starting ARKBOT scan and activating Meshtastic client...", data.c_str());
-                ArkbotClient::GetInstance().StartScanAsync();
-                MeshtasticClient::GetInstance().Start();
-            } else if (event == NetworkEvent::Disconnected) {
-                ESP_LOGI(TAG, "Wi-Fi disconnected, pausing Meshtastic client...");
-                MeshtasticClient::GetInstance().Stop();
-            }
-            if (cb) {
-                cb(event, data);
-            }
-        });
     }
 
     void CheckVoiceCalibration(const std::string& raw_text) {
@@ -943,23 +530,7 @@ public:
         if (power_save_timer_) {
             power_save_timer_->WakeUp();
         }
-        ArkbotClient::GetInstance().HandleVoiceText(text);
         CheckVoiceCalibration(text);
-        MeshtasticClient::GetInstance().HandleVoiceText(text);
-
-        std::string lower_t = text;
-        std::transform(lower_t.begin(), lower_t.end(), lower_t.begin(), ::tolower);
-        if (lower_t.find("meshtastic") != std::string::npos &&
-            (lower_t.find("read") != std::string::npos ||
-             lower_t.find("show") != std::string::npos ||
-             lower_t.find("check") != std::string::npos ||
-             lower_t.find("what") != std::string::npos)) {
-            auto msgs = MeshtasticClient::GetInstance().GetRecentMessages(1);
-            if (!msgs.empty() && display_ != nullptr) {
-                const auto& m = msgs.back();
-                display_->ShowMeshtasticMessage(m.sender_name.c_str(), m.text.c_str(), m.is_dm, m.rx_snr);
-            }
-        }
     }
 
     virtual bool GetBatteryLevel(int &level, bool& charging, bool& discharging) override {

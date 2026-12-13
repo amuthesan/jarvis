@@ -26,6 +26,10 @@
 
 
 Ota::Ota() {
+    auto app_desc = esp_app_get_description();
+    if (app_desc != nullptr) {
+        current_version_ = app_desc->version;
+    }
 #ifdef ESP_EFUSE_BLOCK_USR_DATA
     // Read Serial Number from efuse user_data
     uint8_t serial_number[33] = {0};
@@ -50,6 +54,139 @@ std::string Ota::GetCheckVersionUrl() {
         url = CONFIG_OTA_URL;
     }
     return url;
+}
+
+std::string Ota::GetGithubOtaUrl() {
+    Settings settings("wifi", false);
+    std::string url = settings.GetString("github_ota_url");
+    if (url.empty()) {
+#ifdef CONFIG_GITHUB_OTA_URL
+        url = CONFIG_GITHUB_OTA_URL;
+#endif
+    }
+    return url;
+}
+
+bool Ota::CheckGithubRelease() {
+    last_check_error_.clear();
+    has_new_version_ = false;
+    firmware_version_.clear();
+    firmware_url_.clear();
+
+    if (current_version_.empty()) {
+        auto app_desc = esp_app_get_description();
+        if (app_desc != nullptr) {
+            current_version_ = app_desc->version;
+        }
+    }
+
+    std::string url = GetGithubOtaUrl();
+    if (url.length() < 10) {
+        last_check_error_ = "GitHub OTA URL is not configured";
+        return false;
+    }
+
+    auto network = Board::GetInstance().GetNetwork();
+    auto http = network->CreateHttp(0);
+    http->SetTimeout(10000);
+    http->SetHeader("User-Agent", "ALAB-SG-Edition/" + current_version_);
+    http->SetHeader("Accept", "application/vnd.github+json");
+
+    ESP_LOGI(TAG, "Checking GitHub Releases OTA: %s", url.c_str());
+    if (!http->Open("GET", url)) {
+        ESP_LOGW(TAG, "Failed to connect to GitHub Releases API (code=0x%x)", http->GetLastError());
+        last_check_error_ = "Unable to connect to GitHub API";
+        return false;
+    }
+
+    int status_code = http->GetStatusCode();
+    if (status_code != 200) {
+        ESP_LOGI(TAG, "GitHub Releases API returned HTTP %d (no release or rate limited)", status_code);
+        http->Close();
+        last_check_error_ = (status_code == 404)
+            ? "No published release found on GitHub yet"
+            : ("GitHub API returned HTTP " + std::to_string(status_code));
+        return false;
+    }
+
+    std::string body = http->ReadAll();
+    http->Close();
+
+    cJSON* root = cJSON_Parse(body.c_str());
+    if (root == nullptr) {
+        ESP_LOGW(TAG, "Failed to parse GitHub Releases JSON");
+        last_check_error_ = "Invalid JSON response from GitHub";
+        return false;
+    }
+
+    cJSON* tag_item = cJSON_GetObjectItem(root, "tag_name");
+    std::string tag_version;
+    if (cJSON_IsString(tag_item) && tag_item->valuestring != nullptr) {
+        std::string raw_tag = tag_item->valuestring;
+        size_t first_digit = raw_tag.find_first_of("0123456789");
+        if (first_digit != std::string::npos) {
+            size_t end = raw_tag.find_first_not_of("0123456789.", first_digit);
+            tag_version = raw_tag.substr(first_digit, end == std::string::npos ? std::string::npos : end - first_digit);
+            while (!tag_version.empty() && tag_version.back() == '.') {
+                tag_version.pop_back();
+            }
+        }
+    }
+
+    std::string best_bin_url;
+    int best_score = 0;
+    cJSON* assets = cJSON_GetObjectItem(root, "assets");
+    if (cJSON_IsArray(assets)) {
+        cJSON* asset = nullptr;
+        cJSON_ArrayForEach(asset, assets) {
+            cJSON* name_item = cJSON_GetObjectItem(asset, "name");
+            cJSON* dl_item = cJSON_GetObjectItem(asset, "browser_download_url");
+            if (!cJSON_IsString(name_item) || !cJSON_IsString(dl_item)) {
+                continue;
+            }
+            std::string name = name_item->valuestring;
+            std::string lower = name;
+            std::transform(lower.begin(), lower.end(), lower.begin(), ::tolower);
+            if (lower.size() < 4 || lower.substr(lower.size() - 4) != ".bin") {
+                continue;
+            }
+            // Skip full-flash merged images, bootloaders, partition tables, and asset partitions
+            if (lower.find("merged") != std::string::npos ||
+                lower.find("bootloader") != std::string::npos ||
+                lower.find("partition") != std::string::npos ||
+                lower.find("assets") != std::string::npos) {
+                continue;
+            }
+            int score = 1;
+            if (lower.find("sg") != std::string::npos) {
+                score = 3;
+            } else if (lower == "jarvis.bin" || lower.find("hosyond") != std::string::npos) {
+                score = 2;
+            }
+            if (score > best_score) {
+                best_score = score;
+                best_bin_url = dl_item->valuestring;
+            }
+        }
+    }
+
+    cJSON_Delete(root);
+
+    if (!tag_version.empty() && !best_bin_url.empty()) {
+        firmware_version_ = tag_version;
+        firmware_url_ = best_bin_url;
+        has_new_version_ = IsNewVersionAvailable(current_version_, firmware_version_);
+        if (has_new_version_) {
+            ESP_LOGI(TAG, "New GitHub release available: %s (%s)", firmware_version_.c_str(), firmware_url_.c_str());
+        } else {
+            ESP_LOGI(TAG, "GitHub release %s is not newer than current %s", firmware_version_.c_str(), current_version_.c_str());
+        }
+        return true;
+    }
+
+    ESP_LOGI(TAG, "GitHub release '%s' has no OTA app .bin asset", tag_version.c_str());
+    last_check_error_ = "Latest GitHub release has no app .bin asset";
+    return false;
 }
 
 std::unique_ptr<Http> Ota::SetupHttp() {
@@ -210,37 +347,11 @@ esp_err_t Ota::CheckVersion() {
         ESP_LOGW(TAG, "No server_time section found!");
     }
 
+    // Firmware OTA is sourced from GitHub Releases rather than upstream XiaoZhi firmware
     has_new_version_ = false;
-    cJSON *firmware = cJSON_GetObjectItem(root, "firmware");
-    if (cJSON_IsObject(firmware)) {
-        cJSON *version = cJSON_GetObjectItem(firmware, "version");
-        if (cJSON_IsString(version)) {
-            firmware_version_ = version->valuestring;
-        }
-        cJSON *url = cJSON_GetObjectItem(firmware, "url");
-        if (cJSON_IsString(url)) {
-            firmware_url_ = url->valuestring;
-        }
-
-        if (cJSON_IsString(version) && cJSON_IsString(url)) {
-            // Check if the version is newer, for example, 0.1.0 is newer than 0.0.1
-            has_new_version_ = IsNewVersionAvailable(current_version_, firmware_version_);
-            if (has_new_version_) {
-                ESP_LOGI(TAG, "New version available: %s", firmware_version_.c_str());
-            } else {
-                ESP_LOGI(TAG, "Current is the latest version");
-            }
-            // If the force flag is set to 1, the given version is forced to be installed
-            cJSON *force = cJSON_GetObjectItem(firmware, "force");
-            if (cJSON_IsNumber(force) && force->valueint == 1) {
-                has_new_version_ = true;
-            }
-        }
-    } else {
-        ESP_LOGW(TAG, "No firmware section found!");
-    }
-
     cJSON_Delete(root);
+
+    CheckGithubRelease();
     return ESP_OK;
 }
 
@@ -278,14 +389,40 @@ bool Ota::Upgrade(const std::string& firmware_url, std::function<void(int progre
     std::string image_header;
 
     auto network = Board::GetInstance().GetNetwork();
-    auto http = network->CreateHttp(0);
-    if (!http->Open("GET", firmware_url)) {
-        ESP_LOGE(TAG, "Failed to open HTTP connection");
-        return false;
+    std::unique_ptr<Http> http;
+    std::string current_url = firmware_url;
+    constexpr int kMaxRedirects = 5;
+    int status_code = 0;
+
+    for (int hop = 0; hop <= kMaxRedirects; ++hop) {
+        http = network->CreateHttp(0);
+        http->SetTimeout(15000);
+        http->SetHeader("User-Agent", "ALAB-SG-Edition");
+        if (!http->Open("GET", current_url)) {
+            ESP_LOGE(TAG, "Failed to open HTTP connection to %s", current_url.c_str());
+            return false;
+        }
+        status_code = http->GetStatusCode();
+        if (status_code == 301 || status_code == 302 || status_code == 303 ||
+            status_code == 307 || status_code == 308) {
+            std::string location = http->GetResponseHeader("Location");
+            if (location.empty()) {
+                location = http->GetResponseHeader("location");
+            }
+            http->Close();
+            if (location.empty()) {
+                ESP_LOGE(TAG, "HTTP %d redirect missing Location header", status_code);
+                return false;
+            }
+            ESP_LOGI(TAG, "Following OTA redirect (%d) -> %s", status_code, location.c_str());
+            current_url = location;
+            continue;
+        }
+        break;
     }
 
-    if (http->GetStatusCode() != 200) {
-        ESP_LOGE(TAG, "Failed to get firmware, status code: %d", http->GetStatusCode());
+    if (status_code != 200) {
+        ESP_LOGE(TAG, "Failed to get firmware, status code: %d", status_code);
         return false;
     }
 
@@ -397,7 +534,14 @@ std::vector<int> Ota::ParseVersion(const std::string& version) {
     std::string segment;
     
     while (std::getline(ss, segment, '.')) {
-        versionNumbers.push_back(std::stoi(segment));
+        if (segment.empty()) {
+            continue;
+        }
+        try {
+            versionNumbers.push_back(std::stoi(segment));
+        } catch (...) {
+            versionNumbers.push_back(0);
+        }
     }
     
     return versionNumbers;

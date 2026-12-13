@@ -21,22 +21,6 @@ dependencies:
       registry_url: https://components.espressif.com/
       type: service
     version: 3.6.7
-  78/esp-wifi-connect:
-    component_hash: 3f18f4242db04ea25043980bf9a9412cd83826c53f0d131ffb4343d3b0cf4568
-    dependencies:
-    - matches:
-      - if: idf_version >=6.0
-      name: espressif/cjson
-      registry_url: https://components.espressif.com
-      require: private
-      version: ^1.7.19
-    - name: idf
-      require: private
-      version: '>=5.3'
-    source:
-      registry_url: https://components.espressif.com/
-      type: service
-    version: 3.2.2
   78/uart-uhci:
     component_hash: 0e391c695621ac725506166b908146a02e9cff26e6d36f8e43e7e63b5b1d200f
     dependencies:
@@ -304,6 +288,16 @@ dependencies:
       registry_url: https://components.espressif.com/
       type: service
     version: 3.0.3
+  espressif/mdns:
+    component_hash: 2fa43caa78cc170842255bc7bf71f306bc815cae12e9496bfb12372423019ac7
+    dependencies:
+    - name: idf
+      require: private
+      version: '>=5.0'
+    source:
+      registry_url: https://components.espressif.com/
+      type: service
+    version: 1.15.1
   espressif2022/esp_emote_assets:
     component_hash: 1f1ed784c66234e6643b7865f9b1e117bdc71cb5b6c2208b720ea485db76e53a
     dependencies:
@@ -401,7 +395,6 @@ dependencies:
     version: 9.5.0
 direct_dependencies:
 - 78/esp-ml307
-- 78/esp-wifi-connect
 - 78/xiaozhi-fonts
 - espressif/adc_battery_estimation
 - espressif/button
@@ -416,9 +409,10 @@ direct_dependencies:
 - espressif/esp_mmap_assets
 - espressif/esp_new_jpeg
 - espressif/led_strip
+- espressif/mdns
 - espressif2022/esp_emote_expression
 - idf
 - lvgl/lvgl
-manifest_hash: 7f4ab5f72643dd0dbc1d234db10079f4f2da2f2be27c341772d76570ad639d61
+manifest_hash: b721a37d6acc515b2f25938a49a2800096c35dd1404e16852100cca769d03cac
 target: esp32s3
 version: 2.0.0

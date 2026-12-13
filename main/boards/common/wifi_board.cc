@@ -1,5 +1,7 @@
 #include "wifi_board.h"
 
+#include "audio_codec.h"
+#include "device_web_server.h"
 #include "display.h"
 #include "application.h"
 #include "system_info.h"
@@ -54,7 +56,7 @@ void WifiBoard::StartNetwork() {
 
     // Initialize WiFi manager
     WifiManagerConfig config;
-    config.ssid_prefix = "Xiaozhi";
+    config.ssid_prefix = "ALAB-SG";
     config.language = Lang::CODE;
     config.show_ota_config = true;
     config.show_sleep_config = true;
@@ -68,6 +70,23 @@ void WifiBoard::StartNetwork() {
         config.station_hostname = hostname;
     }
     wifi_manager.Initialize(config);
+
+    // Apply live volume & UI visual updates changed from AP setup portal
+    wifi_manager.SetDeviceSettingsCallback([](int volume, const std::string& visual) {
+        Application::GetInstance().Schedule([volume, visual]() {
+            auto& board = Board::GetInstance();
+            if (volume >= 0 && volume <= 100) {
+                if (auto* codec = board.GetAudioCodec()) {
+                    codec->SetOutputVolume(volume);
+                }
+            }
+            if (!visual.empty()) {
+                if (auto* display = board.GetDisplay()) {
+                    display->SetVisualStyle(visual);
+                }
+            }
+        });
+    });
 
     // Set unified event callback - forward to NetworkEvent with SSID data
     wifi_manager.SetEventCallback([this](WifiEvent event, const std::string& data) {
@@ -125,6 +144,7 @@ void WifiBoard::OnNetworkEvent(NetworkEvent event, const std::string& data) {
 #endif
             in_config_mode_ = false;
             ESP_LOGI(TAG, "Connected to WiFi: %s", data.c_str());
+            DeviceWebServer::GetInstance().Start();
             break;
         case NetworkEvent::Scanning:
             ESP_LOGI(TAG, "WiFi scanning");
@@ -134,6 +154,11 @@ void WifiBoard::OnNetworkEvent(NetworkEvent event, const std::string& data) {
             break;
         case NetworkEvent::Disconnected:
             ESP_LOGW(TAG, "WiFi disconnected");
+            DeviceWebServer::GetInstance().Stop();
+            if (!in_config_mode_ && !data.empty() && !esp_timer_is_active(connect_timer_)) {
+                ESP_LOGI(TAG, "WiFi lost; starting %d s timeout before AP mode", CONNECT_TIMEOUT_SEC);
+                esp_timer_start_once(connect_timer_, CONNECT_TIMEOUT_SEC * 1000000ULL);
+            }
             break;
         case NetworkEvent::WifiConfigModeEnter:
             ESP_LOGI(TAG, "WiFi config mode entered");
@@ -161,13 +186,28 @@ void WifiBoard::SetNetworkEventCallback(NetworkEventCallback callback) {
 
 void WifiBoard::OnWifiConnectTimeout(void* arg) {
     auto* board = static_cast<WifiBoard*>(arg);
-    ESP_LOGW(TAG, "WiFi connection timeout, entering config mode");
+    ESP_LOGW(TAG, "WiFi connection timeout (%d s), entering AP config mode", CONNECT_TIMEOUT_SEC);
 
-    WifiManager::GetInstance().StopStation();
-    board->StartWifiConfigMode();
+    Application::GetInstance().Schedule([board]() {
+        auto& wifi = WifiManager::GetInstance();
+        if (wifi.IsConnected() || board->in_config_mode_) {
+            return;
+        }
+        auto& app = Application::GetInstance();
+        auto state = app.GetDeviceState();
+        if (state == kDeviceStateSpeaking || state == kDeviceStateNotifying ||
+            state == kDeviceStateListening || state == kDeviceStateConnecting) {
+            app.ResetProtocol();
+            app.SetDeviceState(kDeviceStateIdle);
+        }
+        wifi.StopStation();
+        board->StartWifiConfigMode();
+    });
 }
 
 void WifiBoard::StartWifiConfigMode() {
+    esp_timer_stop(connect_timer_);
+    DeviceWebServer::GetInstance().Stop();
     in_config_mode_ = true;
     // Transition to wifi configuring state
     Application::GetInstance().SetDeviceState(kDeviceStateWifiConfiguring);

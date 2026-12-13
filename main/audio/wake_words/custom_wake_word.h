@@ -39,6 +39,7 @@ public:
 private:
     struct Command {
         std::string command;
+        std::string phonemes;
         std::string text;
         std::string action;
     };
@@ -49,9 +50,9 @@ private:
     srmodel_list_t *models_ = nullptr;
     bool owns_models_ = false;
     char* mn_name_ = nullptr;
-    std::string language_ = "cn";
+    std::string language_ = "en";
     int duration_ = 3000;
-    float threshold_ = 0.2;
+    float threshold_ = 0.4f;
     std::deque<Command> commands_;
  
     std::function<void(const std::string& wake_word)> wake_word_detected_callback_;

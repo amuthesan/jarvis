@@ -13,6 +13,7 @@ public:
     ~Ota();
 
     esp_err_t CheckVersion();
+    bool CheckGithubRelease();
     esp_err_t Activate();
     bool HasActivationChallenge() { return has_activation_challenge_; }
     bool HasNewVersion() { return has_new_version_; }
@@ -27,11 +28,14 @@ public:
     const std::string& GetFirmwareVersion() const { return firmware_version_; }
     const std::string& GetCurrentVersion() const { return current_version_; }
     const std::string& GetFirmwareUrl() const { return firmware_url_; }
+    const std::string& GetLastCheckError() const { return last_check_error_; }
     const std::string& GetActivationMessage() const { return activation_message_; }
     const std::string& GetActivationCode() const { return activation_code_; }
     std::string GetCheckVersionUrl();
+    std::string GetGithubOtaUrl();
 
 private:
+    std::string last_check_error_;
     std::string activation_message_;
     std::string activation_code_;
     bool has_new_version_ = false;

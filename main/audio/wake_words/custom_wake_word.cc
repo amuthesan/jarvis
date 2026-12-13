@@ -8,8 +8,25 @@
 #include <esp_mn_models.h>
 #include <esp_mn_speech_commands.h>
 #include <cJSON.h>
+#include <sstream>
 
 #define TAG "CustomWakeWord"
+
+namespace {
+std::vector<std::string> SplitSemicolon(const std::string& input) {
+    std::vector<std::string> result;
+    std::stringstream ss(input);
+    std::string item;
+    while (std::getline(ss, item, ';')) {
+        size_t start = item.find_first_not_of(" \t\r\n");
+        size_t end = item.find_last_not_of(" \t\r\n");
+        if (start != std::string::npos) {
+            result.push_back(item.substr(start, end - start + 1));
+        }
+    }
+    return result;
+}
+}  // namespace
 
 CustomWakeWord::CustomWakeWord()
     : wake_word_opus_() {
@@ -68,11 +85,17 @@ void CustomWakeWord::ParseWakenetModelConfig() {
                 cJSON* command = cJSON_GetArrayItem(commands, i);
                 if (cJSON_IsObject(command)) {
                     cJSON* command_name = cJSON_GetObjectItem(command, "command");
+                    cJSON* phonemes = cJSON_GetObjectItem(command, "phonemes");
                     cJSON* text = cJSON_GetObjectItem(command, "text");
                     cJSON* action = cJSON_GetObjectItem(command, "action");
                     if (cJSON_IsString(command_name) && cJSON_IsString(text) && cJSON_IsString(action)) {
-                        commands_.push_back({command_name->valuestring, text->valuestring, action->valuestring});
-                        ESP_LOGI(TAG, "Command: %s, Text: %s, Action: %s", command_name->valuestring, text->valuestring, action->valuestring);
+                        std::string phoneme_str = cJSON_IsString(phonemes) ? phonemes->valuestring : "";
+                        commands_.push_back({command_name->valuestring, phoneme_str, text->valuestring, action->valuestring});
+                        ESP_LOGI(TAG, "Command: %s, Phonemes: %s, Text: %s, Action: %s",
+                                 command_name->valuestring,
+                                 phoneme_str.empty() ? "(auto)" : phoneme_str.c_str(),
+                                 text->valuestring,
+                                 action->valuestring);
                     }
                 }
             }
@@ -87,12 +110,24 @@ bool CustomWakeWord::Initialize(AudioCodec* codec, srmodel_list_t* models_list) 
     commands_.clear();
 
     if (models_list == nullptr) {
+#if CONFIG_SR_MN_EN_MULTINET7_QUANT || CONFIG_SR_MN_EN_MULTINET6_QUANT || CONFIG_SR_MN_EN_MULTINET5_SINGLE_RECOGNITION_QUANT8
+        language_ = "en";
+#else
         language_ = "cn";
+#endif
         models_ = esp_srmodel_init("model");
         owns_models_ = models_ != nullptr;
 #ifdef CONFIG_CUSTOM_WAKE_WORD
         threshold_ = CONFIG_CUSTOM_WAKE_WORD_THRESHOLD / 100.0f;
-        commands_.push_back({CONFIG_CUSTOM_WAKE_WORD, CONFIG_CUSTOM_WAKE_WORD_DISPLAY, "wake"});
+        auto phrases = SplitSemicolon(CONFIG_CUSTOM_WAKE_WORD);
+        std::vector<std::string> phonemes_list;
+#ifdef CONFIG_CUSTOM_WAKE_WORD_PHONEMES
+        phonemes_list = SplitSemicolon(CONFIG_CUSTOM_WAKE_WORD_PHONEMES);
+#endif
+        for (size_t i = 0; i < phrases.size(); ++i) {
+            std::string ph = i < phonemes_list.size() ? phonemes_list[i] : "";
+            commands_.push_back({phrases[i], ph, CONFIG_CUSTOM_WAKE_WORD_DISPLAY, "wake"});
+        }
 #endif
     } else {
         models_ = models_list;
@@ -121,10 +156,26 @@ bool CustomWakeWord::Initialize(AudioCodec* codec, srmodel_list_t* models_list) 
     multinet_->set_det_threshold(multinet_model_data_, threshold_);
     input_buffer_.reserve(multinet_->get_samp_chunksize(multinet_model_data_));
     esp_mn_commands_clear();
-    for (int i = 0; i < commands_.size(); i++) {
-        esp_mn_commands_add(i + 1, commands_[i].command.c_str());
+    for (size_t i = 0; i < commands_.size(); i++) {
+        esp_err_t err = ESP_OK;
+        if (!commands_[i].phonemes.empty()) {
+            err = esp_mn_commands_phoneme_add(
+                static_cast<int>(i + 1), commands_[i].command.c_str(), commands_[i].phonemes.c_str());
+        } else {
+            err = esp_mn_commands_add(static_cast<int>(i + 1), commands_[i].command.c_str());
+        }
+        if (err != ESP_OK) {
+            ESP_LOGE(TAG, "Failed to add wake command '%s' (phonemes='%s'): %s",
+                     commands_[i].command.c_str(), commands_[i].phonemes.c_str(), esp_err_to_name(err));
+        }
     }
-    esp_mn_commands_update();
+    esp_mn_error_t* mn_err = esp_mn_commands_update();
+    if (mn_err != nullptr && mn_err->num > 0) {
+        for (int i = 0; i < mn_err->num; i++) {
+            ESP_LOGE(TAG, "MultiNet command error: id=%d string=%s",
+                     mn_err->phrases[i]->command_id, mn_err->phrases[i]->string);
+        }
+    }
     
     multinet_->print_active_speech_commands(multinet_model_data_);
 #if CONFIG_SEND_WAKE_WORD_DATA
@@ -140,6 +191,11 @@ void CustomWakeWord::OnWakeWordDetected(std::function<void(const std::string& wa
 }
 
 void CustomWakeWord::Start() {
+    std::lock_guard<std::mutex> lock(input_buffer_mutex_);
+    input_buffer_.clear();
+    if (multinet_ != nullptr && multinet_model_data_ != nullptr) {
+        multinet_->clean(multinet_model_data_);
+    }
     running_ = true;
 }
 
@@ -189,9 +245,13 @@ void CustomWakeWord::FeedSamples(const int16_t* data, size_t samples, bool mono)
         if (mn_state == ESP_MN_STATE_DETECTED) {
             esp_mn_results_t *mn_result = multinet_->get_results(multinet_model_data_);
             for (int i = 0; i < mn_result->num && running_; i++) {
-                ESP_LOGI(TAG, "Custom wake word detected: command_id=%d, string=%s, prob=%f", 
-                        mn_result->command_id[i], mn_result->string, mn_result->prob[i]);
-                auto& command = commands_[mn_result->command_id[i] - 1];
+                ESP_LOGI(TAG, "Custom wake word detected: command_id=%d, string=%s, raw=%s, prob=%.3f",
+                        mn_result->command_id[i], mn_result->string, mn_result->raw_string, mn_result->prob[i]);
+                int cmd_idx = mn_result->command_id[i] - 1;
+                if (cmd_idx < 0 || cmd_idx >= static_cast<int>(commands_.size())) {
+                    continue;
+                }
+                auto& command = commands_[cmd_idx];
                 if (command.action == "wake") {
                     last_detected_wake_word_ = command.text;
                     running_ = false;

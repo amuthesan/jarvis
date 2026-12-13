@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+    <title>A LAB SG Edition — Connected</title>
+    <link rel="icon" type="image/png" href="/logo.png">
+    <style>
+        :root {
+            --alab-blue: #01479D;
+            --alab-navy: #022A65;
+            --surface: #FFFFFF;
+            --border: #DCE5F2;
+            --text: #022A65;
+            --text-muted: #5A6B82;
+            --success: #0F8A4B;
+            --shadow: 0 6px 24px rgba(2, 42, 101, 0.08), 0 2px 6px rgba(2, 42, 101, 0.05);
+        }
+        * { box-sizing: border-box; }
+        html, body { height: 100%; background: #FFFFFF; }
+        body {
+            margin: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            color: var(--text);
+            background: #FFFFFF;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        .card {
+            width: 100%;
+            max-width: 390px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            box-shadow: var(--shadow);
+            padding: 34px 28px 30px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+        .card::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, #01479D 0%, #022A65 100%);
+        }
+        .brand-logo {
+            height: 28px;
+            width: auto;
+            margin-bottom: 22px;
+        }
+        .checkmark {
+            width: 84px;
+            height: 84px;
+            margin: 0 auto 18px;
+            display: block;
+        }
+        .checkmark__circle {
+            stroke-dasharray: 166;
+            stroke-dashoffset: 166;
+            stroke: var(--alab-blue);
+            fill: none;
+            animation: stroke 0.55s cubic-bezier(0.65, 0, 0.45, 1) forwards;
+        }
+        .checkmark__check {
+            stroke-dasharray: 48;
+            stroke-dashoffset: 48;
+            stroke: var(--success);
+            fill: none;
+            animation: stroke 0.35s cubic-bezier(0.65, 0, 0.45, 1) 0.5s forwards;
+        }
+        @keyframes stroke {
+            to { stroke-dashoffset: 0; }
+        }
+        h1 {
+            margin: 0 0 8px;
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--text);
+        }
+        p {
+            margin: 0;
+            font-size: 14px;
+            line-height: 1.5;
+            color: var(--text-muted);
+        }
+        .ssid-chip {
+            display: inline-block;
+            margin-top: 14px;
+            padding: 6px 12px;
+            border-radius: 999px;
+            background: rgba(1, 71, 157, 0.10);
+            color: var(--alab-blue);
+            font-size: 13px;
+            font-weight: 700;
+        }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <img class="brand-logo" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAUAAAABZCAMAAAB44A1/AAAAwFBMVEUAAAACKmUBRpwBSqMCK2YAAH8AVKkCKmYAVVUELGcCR5wAAP8CK2gEOngAAFUAf38ER5sCK2cGSJoDLGgCRpwDR5wER5wBPJwISZkkSJEEK3AAPz8kSG0FMWoAf/8GSKMFMGsAKFAISqAMP18zZpkA//8AZplVVaoITKAAPo0qVaoAP78ASG0KUKAzM5n/AP8qVX8AVX8kSLYFMGsXLov///8CSaB/f38AVY0ASEgqKn8GSqD/AAAAAAAAAAAAAAD324K8AAAAQHRSTlMA/v7+zgIDrANvqwEoCQMCT40uT9GQbggTBxAEBy0CEU4HLwgFAQUDRCAGBAczBQEGBgdkCwHVAgkHBnwBAAAAKAIP5QAACmtJREFUeNrtnGmDoroShhHDbthEpHXG7ume5ez7ufv//103AVRIqrLh+XBG82Gmu0XBl3pSlaoinqceIeX/fnx+LdvdLu3Hbtd+U4f9i2HmPYZqcH0+1m3a+P56Ony/SduyY68WD5HU+r3uGn+QbD76v6Xl4aGgUr8u9WXtpiI2pRc8hML0y8IGV2/U0K8fNoj6D6/V6ccUTLOHI8EskDZ6Af2HCWKj8GoD+fx164UPsWCCdyYGuG4e+iHjOyOCOcOnh1iQARoRzExw59GHXM4Ec4Y/P9SCRmdIsL+uH24EMsDS940ZfgjoTjBneO89gmlpGfzsr+X0wSUZM3+lfJggQPB6Jhz/qRnGVcwrwy6LkUD7BzC9ZnO8+ujA8DjpiDg2WIak6zFn1aS7tix/fO2eu+7jx1/2z/uurll6dUwS9hmFzonhd/14Oo+fTN7zdDme/mJ5un++PU0HHnvRd0/9Zb0TLnD4y38+8WNibSLL77Vry/pfuJ+u2z5b6MbwISLCqA46G9rM3lP9YTMnJeLpovegVW6IbkTVC1M/1wjY+Ls+5cx+CWkYFkU2pl3Y/8WJ/WlYfvxUt42LHw68aiWNrfrGBl40Pz7xYs90Yb+RT0egiz6QlcEgCVUryMyrT9gz5XA4M/Yy++/XclfbI0yBy4p0/BLx+NzwbDF0v1ayCQaQ0LCEL9rZsriWjJjRMbEu41QE2fUoFycVe1voqjbqi9o7CwgbVuIdnQXk71ZTHIxGRkPYxXKyT5ljcQ4kWMuks4A5rIvMsI2AOgW94CpM91z/WJfnUdd11305BzyhUz6VgpekYdhZQJhgznCxQMDVewUwI5n7IWBp5oE0j12alLvowc1Ya4gQrGPYHeEfYNdQiRZvJyDZZ7jXYmZX8lgPWXxc6sO7svas68OSPzVj2FXAHJOF7JcgzMOGIxbws2o6WA8Gy8Ptq92yIEMI1jHsKiBGsGzxlgKSDIsCd75evImKrMRuY4MoweppxR1higV3IsOWArLLBevB+9RYvIuGNgqiBGsYdhQwx+8XOSxCmDEMzn87W/34evhbY4pxgjUMOwtYoecTGIYEjC4Dut+LUqmOadUjbhFqhl0RpvjyTGAYEHAz+ZxIfvuNDJCnVZ9vQLCaYTcBc9X9EhiWBaw8Gowj90KiF7BPxDiZoGlKRkWwmmFXASulG8iVAibBNVKhXqJHeJJKtWb45OSDE2OGHRH+MHtbVAk2pBFwEurJtpxgqVQXAU3TqiLBh0izwl8moPitk/mv5M2zEHCj9cLOBBszHAgERwIX0Y0RFgneUNFJ5GoBr6nrOBAt8HA7gnmnm1EgIxEscoGvh90QnmeymNcgOMOQgG/xsR+UUtH7RfKlOhPMGX42UVAkeCP6FNwPuwgoEswMfG6R5AclwmQ6sW+1a+GAEew8DDvdDlIcMVc0ym6JsLgO3nqyxceqODBKtv1IXn4Xoy9CpUulJl2pCoYza4IjOThA/bATwkIueiPlIiu1gIoBTTY/pwsENFnOiQQn3gfvvSHDDgKK94slocUrIO8c18JbaAZ89f2/lGEpin7PvuOvc2HIDZ2I6IOZucWixU/8sIWAZAucPVxCMGe4yCzndEKBAgnmh10QFtbBrHKaixY/YdhYQJIcwJPHQE/bGhtuHeeRcPGFnB7EGLYXUPpoCog6WQ+bCkhYIvCYafvKz2n7hj8fx0ZfUuI/8MfmmsvrFgyLUXRfS5eumpy8mwlYyYFbLoZzVz9sjnD0AmThpz1tvTS8LabuYE0+d2OHzETEdUOtLYJfRUaMGHZAWDC2fmEWey8YwzZOJDrIV/nbSDDvi2HVov21RhdSeqmr8x8vk11Yl0ODjGHHeQSs26SaBcKwtYAxuMoJxEmQUCcvTMR4a+wr78tEw/OsvHiO+oW+6N5/ws+v7fhQnSatGghR9KiUlOUg4W0QFn3wWamCiBNJ7lTWFGywJ5g9QNjWY8XcJLkyNsh4fZMRY7hTWwQYQWSirgjD9ghTcN0rWXzlJqC0Fv7S8Ppaxy3Prs5bcEsMSm6Gyo5zKRe9yT/EcXyMY2LCsK2AEsGV9292uvhNvI8XhgEBSZWcRxWpq3JZ1rLypNBowC1smACLgue1hy6jfhoMslkjCDfDtKm9Txa56ARZpZObzIGFaGkXhKMVzDCQTJhlrBKD/Hk4neIyrelNJkl+9N6KYGYTw6016/GwRliqJpHBlIDiUI7WRDgj5yFVBw7SI8Jn33EWpe/nZYHfuGHCsGnCjseEdXcpI4VjH9JpQTXJgGFLAZXVJNjO1BlpLw/0Kenz/Pe/c5iHLkWGCJsFiqHYTmjqg1Xf6AZzYKCsJoEMawSEXhYBPvVtRZN9JjSdMecdKPb6ZkuAYLtUkSRgkCvzFmbtuiOpgZOAlTz/dWXamPQViSu+3n1rosBotVrCMGCBAThyS4IvDFsjHAk9bd+VVm1FcxVZW/pe0aZlQzDMsOQTtrcieLV66RlWO5HjUfrIaEbYW9v46wUJVbYAbHM0H2NFMMiw3KIRwWNr0XA/Y1gXxmwVfQAsFdOsl2QDBw1TxWo4shEQYJgSc59QxDYEn4WCAunkOiJFIwXTb7F8Q0KmhikOlB0dRk9xmAvI8it2BI8Pqdi2t129cGH+fLBWwQ6k2JJgiGFzAXk5/GB3umpI1FgKuL1BPVhO7AfFcoIhhs0FPDABt3an6xm2FvBgt8fJgh4P60ubZOmsBWRZktySYCQ5rjXbcZzcmgIxiHMTgqNkPiJtr6WxgFuI4Eo4H9RraSvgZnlLEbITSqglmBx0iEsMGwsIESzFjC+AxVsKeMkjLmgpQloFCy3B8zRHHH+Qc1rUEeGKEyzejkNOp6c7xgc5LI9tM9JBcLbA9KYCyq2CMsFiXRpYqIh+2FRAiGCpkUqeJJk92dVELtd3UxeClDczySLkRppI8xSHoYDMcinQSxrrHlYhFH+mSanf0oYEyI3EmQY/ubUu1+Z7PxPTmUletEpRJdiQT80FrKYVJcMgem2epBHdSCZm0eXOEigTkrtkczZ8CtTX+aSPI7xIbWjl1WaSNtG4ECAtqM8UyuXNQzXddyABK/Db+Z4I0jHzz0B2NBjdbaLdH0HYtiHiRpoJ+zJAJ4iqLZ1lnZSrEFbmTHkGnz0kzLbtYFt3sB++4Ul+njVUuJGvfDOeYKZfiEuxTkus0vtcprgVyquRLLDdsyVw2dTlckyAfV/sksbfAn2LYz6f4RUuZO2XQ2PHuaqZ8brm+Dt7pUSVN+pW/VrGF8yF8DI5XivKWDW9/sf67vdWPSmCwFpd5/W+Z+9d3/uebvg+bSwc3mve/D3qwL96N6J/NIlta1cY2C/mwe9lTzeK25AJhLgHuhc3UiwzIVUQXt+HgvWiPcoD/P334kZQBI0eX828PRoEmT/D/nceT/j3D80QTNdWiemvbZSKJ9/MwkhUwPtgeLfw61PFJ9zF9r64/bSGAipW0t0dCIj7ELPFbIEX9NgkcAfL4S5FGlBbw29fsEgQHs195BP+ZLvcTRqgz33Qqm77+fjk1cMnzBqp0/S/9wCw938ssroeAA/ufgAAAABJRU5ErkJggg==" alt="A LAB">
+        <svg class="checkmark" viewBox="0 0 52 52">
+            <circle class="checkmark__circle" cx="26" cy="26" r="24" stroke-width="2.5"/>
+            <path class="checkmark__check" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" d="M14.5 27.2l7.2 7.2 16-16.2"/>
+        </svg>
+        <h1>Wi-Fi Configured</h1>
+        <p>Your A LAB SG Edition device is exiting setup mode and connecting now. You may close this page.</p>
+        <div class="ssid-chip" id="ssid-chip" style="display:none;"></div>
+    </div>
+
+    <script>
+        window.addEventListener('load', function() {
+            const params = new URLSearchParams(window.location.search);
+            const ssid = params.get('ssid');
+            if (ssid) {
+                const chip = document.getElementById('ssid-chip');
+                chip.textContent = 'Connecting to ' + ssid;
+                chip.style.display = 'inline-block';
+            }
+            setTimeout(function() {
+                fetch('/exit', { method: 'POST' }).catch(function() {});
+            }, 400);
+        });
+    </script>
+</body>
+</html>

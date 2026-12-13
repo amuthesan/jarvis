@@ -37,20 +37,13 @@ set(SOURCES "audio/audio_codec.cc"
             "sensors/bmp280.cc"
             )
 
-# Meshtastic LoRa TCP client & Nanopb protobuf definitions
-file(GLOB MESHTASTIC_SRCS
-    "meshtastic/*.cc"
-    "meshtastic/*.c"
-    "meshtastic/meshtastic/*.cpp"
-)
-list(APPEND SOURCES ${MESHTASTIC_SRCS})
-
-set(INCLUDE_DIRS "." "display" "display/lvgl_display" "display/lvgl_display/jpg" "audio" "audio/demuxer" "protocols" "sensors" "meshtastic" "meshtastic/meshtastic")
+set(INCLUDE_DIRS "." "display" "display/lvgl_display" "display/lvgl_display/jpg" "audio" "audio/demuxer" "protocols" "sensors")
 
 # Board common helpers used by Hosyond ES3C28P
 list(APPEND SOURCES
     "boards/common/board.cc"
     "boards/common/wifi_board.cc"
+    "boards/common/device_web_server.cc"
     "boards/common/adc_battery_monitor.cc"
     "boards/common/backlight.cc"
     "boards/common/button.cc"
@@ -149,12 +142,14 @@ file(GLOB COMMON_SOUNDS ${CMAKE_CURRENT_SOURCE_DIR}/assets/common/*.ogg)
 
 idf_component_register(SRCS ${SOURCES}
                     EMBED_FILES ${LANG_SOUNDS} ${COMMON_SOUNDS}
+                    EMBED_TXTFILES "assets/device_control.html"
                     INCLUDE_DIRS ${INCLUDE_DIRS}
                     WHOLE_ARCHIVE
                     PRIV_REQUIRES
                         esp_pm
                         esp_psram
                         esp_netif
+                        esp_http_server
                         esp_driver_gpio
                         esp_driver_uart
                         esp_driver_spi
@@ -171,6 +166,7 @@ idf_component_register(SRCS ${SOURCES}
                         bt
                         fatfs
                         xiaozhi-fonts
+                        esp-wifi-connect
                     )
 
 if(NOT BOARD_NAME)

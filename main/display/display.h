@@ -48,8 +48,8 @@ public:
     virtual void ClearTextGlyphs() {}
     virtual void SetEmojiCollection(std::shared_ptr<EmojiCollection>) {}
     virtual void SetupUI() { setup_ui_called_ = true; }
-    virtual void ShowMeshtasticMessage(const char* sender, const char* text, bool is_dm, float snr) {}
-    virtual void HideMeshtasticMessage() {}
+    virtual void SetVisualStyle(const std::string& style) {}
+    virtual std::string GetVisualStyle() const { return "halo"; }
 
     inline int width() const { return width_; }
     inline int height() const { return height_; }

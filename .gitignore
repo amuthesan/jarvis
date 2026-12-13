@@ -1,6 +1,7 @@
 # Build outputs & ESP-IDF generated files
 tmp/
-components/
+components/*
+!components/esp-wifi-connect/
 managed_components/
 build
 build/

@@ -1,10 +1,16 @@
-menu "Jarvis Assistant"
+menu "SG Edition (A LAB)"
 
 config OTA_URL
-    string "Default OTA / Cloud Endpoint URL"
+    string "Cloud Voice / Activation Endpoint URL"
     default "https://api.tenclass.net/xiaozhi/ota/"
     help
-        The application accesses this URL to retrieve server endpoints and check firmware version.
+        Cloud endpoint used for device activation, time sync, and MQTT/WebSocket voice session credentials.
+
+config GITHUB_OTA_URL
+    string "GitHub Releases Firmware OTA API URL"
+    default "https://api.github.com/repos/amuthesan/jarvis/releases/latest"
+    help
+        GitHub Releases API endpoint checked for SG Edition firmware updates (e.g. https://api.github.com/repos/amuthesan/jarvis/releases/latest).
 
 choice
     prompt "Flash Assets"
@@ -110,21 +116,30 @@ endchoice
 
 config CUSTOM_WAKE_WORD
     string "Custom Wake Word"
-    default "hi jarvis"
+    default "S G;SG;S G open;SG open;S G soft;S G short;S G voiced"
     depends on USE_CUSTOM_WAKE_WORD
     help
-        Custom wake word phrase.
+        Custom wake word phrase(s), separated by semicolons.
+
+config CUSTOM_WAKE_WORD_PHONEMES
+    string "Custom Wake Word Phonemes (Optional)"
+    default "fS qm;fSqm;aS qm;aSqm;cS qm;fS qg;fZ qm"
+    depends on USE_CUSTOM_WAKE_WORD
+    help
+        Optional ESP-SR MultiNet phoneme string(s), separated by semicolons
+        matching CUSTOM_WAKE_WORD entries (e.g., "fS qm;fSqm" for "S G;SG" in mn7_en).
+        Leave empty to use ESP-SR automatic grapheme-to-phoneme conversion.
 
 config CUSTOM_WAKE_WORD_DISPLAY
     string "Custom Wake Word Display"
-    default "Hi Jarvis"
+    default "SG"
     depends on USE_CUSTOM_WAKE_WORD
     help
         Greeting sent to the server after wake word detection.
 
 config CUSTOM_WAKE_WORD_THRESHOLD
     int "Custom Wake Word Threshold (%)"
-    default 20
+    default 15
     range 1 99
     depends on USE_CUSTOM_WAKE_WORD
     help
@@ -132,7 +147,7 @@ config CUSTOM_WAKE_WORD_THRESHOLD
 
 config SEND_WAKE_WORD_DATA
     bool "Send Wake Word Data"
-    default y
+    default n
     depends on USE_AFE_WAKE_WORD || USE_CUSTOM_WAKE_WORD
     help
         Send wake word audio to the server as the first message of the conversation.

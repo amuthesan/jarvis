@@ -1,0 +1,696 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+    <title>A LAB SG Edition — Control Panel</title>
+    <style>
+        :root {
+            --alab-blue: #01479D;
+            --alab-navy: #022A65;
+            --alab-blue-soft: rgba(1, 71, 157, 0.08);
+            --alab-blue-ring: rgba(1, 71, 157, 0.22);
+            --bg: #FFFFFF;
+            --surface: #FFFFFF;
+            --surface-muted: #F8FAFC;
+            --border: #DCE5F2;
+            --border-strong: #B8CAE2;
+            --text: #022A65;
+            --text-body: #1E293B;
+            --text-muted: #5A6B82;
+            --success: #0F8A4B;
+            --shadow: 0 4px 18px rgba(2, 42, 101, 0.07), 0 1px 3px rgba(2, 42, 101, 0.05);
+            --radius: 16px;
+        }
+        * { box-sizing: border-box; }
+        html, body { min-height: 100%; background: #FFFFFF; }
+        body {
+            margin: 0;
+            padding: 16px 14px 36px;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            color: var(--text-body);
+            background: var(--bg);
+            -webkit-font-smoothing: antialiased;
+        }
+        .page { max-width: 480px; margin: 0 auto; }
+
+        .brand-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 14px 18px;
+            margin-bottom: 14px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            position: relative;
+            overflow: hidden;
+        }
+        .brand-header::before {
+            content: "";
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, #01479D 0%, #022A65 100%);
+        }
+        .brand-logo { height: 30px; width: auto; display: block; }
+        .edition-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 5px 10px;
+            border-radius: 999px;
+            background: var(--alab-blue-soft);
+            color: var(--alab-blue);
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+        }
+        .edition-dot {
+            width: 6px; height: 6px; border-radius: 50%;
+            background: var(--success);
+        }
+
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            padding: 18px;
+            margin-bottom: 14px;
+        }
+        .card-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 14px;
+        }
+        .card-title { margin: 0; font-size: 15px; font-weight: 700; color: var(--text); }
+        .card-subtitle { margin: 2px 0 0; font-size: 12px; color: var(--text-muted); }
+
+        /* Volume Control */
+        .vol-value {
+            font-size: 20px;
+            font-weight: 800;
+            color: var(--alab-blue);
+            font-variant-numeric: tabular-nums;
+        }
+        .slider-wrap {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 100%;
+            height: 8px;
+            border-radius: 999px;
+            background: var(--border);
+            outline: none;
+            cursor: pointer;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #01479D, #022A65);
+            border: 3px solid #FFFFFF;
+            box-shadow: 0 2px 8px rgba(1, 71, 157, 0.35);
+            cursor: pointer;
+        }
+        .vol-quick {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 8px;
+        }
+        .btn-chip {
+            border: 1px solid var(--border-strong);
+            background: var(--surface-muted);
+            color: var(--text);
+            font-size: 12.5px;
+            font-weight: 600;
+            padding: 8px 6px;
+            border-radius: 9px;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+        .btn-chip:hover {
+            border-color: var(--alab-blue);
+            background: var(--alab-blue-soft);
+            color: var(--alab-blue);
+        }
+
+        /* UI Visual Grid */
+        .visual-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+        .visual-card {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            padding: 12px 10px 11px;
+            border-radius: 13px;
+            border: 2px solid var(--border);
+            background: var(--surface-muted);
+            color: var(--text);
+            cursor: pointer;
+            transition: all 0.16s ease;
+        }
+        .visual-card:hover {
+            border-color: var(--alab-blue);
+            transform: translateY(-1px);
+        }
+        .visual-card.active {
+            border-color: var(--alab-blue);
+            background: var(--alab-blue-soft);
+            box-shadow: 0 0 0 3px var(--alab-blue-ring);
+        }
+        .visual-thumb {
+            width: 68px;
+            height: 68px;
+            border-radius: 12px;
+            background: #00040B;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 9px;
+            border: 1px solid rgba(59, 130, 246, 0.25);
+        }
+        .visual-name { font-size: 13.5px; font-weight: 700; color: var(--text); }
+        .visual-desc { font-size: 11px; color: var(--text-muted); margin-top: 2px; line-height: 1.3; }
+
+        /* Status Pills */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            margin-bottom: 14px;
+        }
+        .stat-box {
+            padding: 10px 12px;
+            border-radius: 10px;
+            background: var(--surface-muted);
+            border: 1px solid var(--border);
+        }
+        .stat-label { font-size: 11px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.06em; }
+        .stat-val { font-size: 14px; font-weight: 700; color: var(--text); margin-top: 3px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+        .btn-outline {
+            width: 100%;
+            height: 42px;
+            border: 1.5px solid var(--alab-blue);
+            border-radius: 11px;
+            background: transparent;
+            color: var(--alab-blue);
+            font-size: 13.5px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+        .btn-outline:hover {
+            background: var(--alab-blue);
+            color: #FFFFFF;
+        }
+        .btn-primary {
+            width: 100%;
+            height: 44px;
+            border: none;
+            border-radius: 11px;
+            background: linear-gradient(135deg, #01479D 0%, #022A65 100%);
+            color: #FFFFFF;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: filter 0.15s ease, opacity 0.15s ease;
+            box-shadow: 0 4px 14px rgba(1, 71, 157, 0.25);
+        }
+        .btn-primary:hover { filter: brightness(1.08); }
+        .btn-primary:disabled, .btn-outline:disabled { opacity: 0.6; cursor: not-allowed; }
+        .ota-pill {
+            font-size: 12px;
+            font-weight: 700;
+            padding: 4px 10px;
+            border-radius: 999px;
+            background: var(--alab-blue-soft);
+            color: var(--alab-blue);
+        }
+        .ota-box {
+            padding: 12px 13px;
+            border-radius: 11px;
+            background: var(--surface-muted);
+            border: 1px solid var(--border);
+            font-size: 13px;
+            color: var(--text-body);
+            margin-bottom: 12px;
+            display: none;
+            line-height: 1.45;
+        }
+        .ota-box.show { display: block; }
+        .ota-box.ready { border-color: var(--alab-blue); background: var(--alab-blue-soft); color: var(--text); }
+        .ota-box.error { border-color: rgba(200, 30, 30, 0.30); background: rgba(200, 30, 30, 0.06); color: #B91C1C; }
+        .ota-box.ok { border-color: rgba(15, 138, 75, 0.30); background: rgba(15, 138, 75, 0.07); color: #0F8A4B; }
+        .ota-actions { display: flex; flex-direction: column; gap: 8px; }
+        .progress-wrap { display: none; margin-bottom: 12px; }
+        .progress-wrap.show { display: block; }
+        .progress-track {
+            width: 100%;
+            height: 10px;
+            border-radius: 999px;
+            background: var(--border);
+            overflow: hidden;
+        }
+        .progress-fill {
+            height: 100%;
+            width: 0%;
+            border-radius: 999px;
+            background: linear-gradient(90deg, #01479D, #2589FF);
+            transition: width 0.25s ease;
+        }
+        .progress-meta {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 6px;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-muted);
+        }
+
+        .toast {
+            position: fixed;
+            left: 50%;
+            bottom: 18px;
+            transform: translateX(-50%) translateY(20px);
+            background: #022A65;
+            color: #FFFFFF;
+            padding: 9px 16px;
+            border-radius: 999px;
+            font-size: 13px;
+            font-weight: 600;
+            box-shadow: 0 8px 20px rgba(2, 42, 101, 0.35);
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.2s ease, transform 0.2s ease;
+        }
+        .toast.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+        .footer { text-align: center; margin-top: 14px; font-size: 11.5px; color: var(--text-muted); }
+    </style>
+</head>
+<body>
+    <div class="page">
+        <header class="brand-header">
+            <img class="brand-logo" src="data:image/png;base64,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" alt="A LAB">
+            <span class="edition-badge"><span class="edition-dot"></span>SG Edition</span>
+        </header>
+
+        <!-- Volume Control -->
+        <section class="card">
+            <div class="card-head">
+                <div>
+                    <h2 class="card-title">Speaker Volume</h2>
+                    <p class="card-subtitle">Live audio output level</p>
+                </div>
+                <span class="vol-value" id="vol-label">70%</span>
+            </div>
+            <div class="slider-wrap">
+                <input id="vol-slider" type="range" min="0" max="100" step="1" value="70" oninput="onVolumeInput(this.value)" onchange="commitVolume(this.value)">
+            </div>
+            <div class="vol-quick">
+                <button type="button" class="btn-chip" onclick="setVolumeQuick(0)">Mute</button>
+                <button type="button" class="btn-chip" onclick="stepVolume(-10)">&minus;10%</button>
+                <button type="button" class="btn-chip" onclick="stepVolume(10)">+10%</button>
+                <button type="button" class="btn-chip" onclick="setVolumeQuick(100)">Max</button>
+            </div>
+        </section>
+
+        <!-- UI Visual Selector -->
+        <section class="card">
+            <div class="card-head">
+                <div>
+                    <h2 class="card-title">LCD UI Visual</h2>
+                    <p class="card-subtitle">Select live animation style on device screen</p>
+                </div>
+            </div>
+            <div class="visual-grid" id="visual-grid">
+                <button type="button" class="visual-card" data-visual="halo" onclick="selectVisual('halo')">
+                    <div class="visual-thumb">
+                        <svg width="52" height="52" viewBox="0 0 64 64">
+                            <defs>
+                                <radialGradient id="hg" cx="50%" cy="22%" r="65%">
+                                    <stop offset="0%" stop-color="#E8F9FF"/>
+                                    <stop offset="35%" stop-color="#2589FF"/>
+                                    <stop offset="75%" stop-color="#01479D"/>
+                                    <stop offset="100%" stop-color="#4C1D95"/>
+                                </radialGradient>
+                            </defs>
+                            <circle cx="32" cy="32" r="20" fill="none" stroke="url(#hg)" stroke-width="4.5"/>
+                            <circle cx="32" cy="32" r="20" fill="none" stroke="#38BDF8" stroke-width="8" opacity="0.22"/>
+                            <circle cx="15" cy="24" r="1.5" fill="#E8F9FF"/>
+                            <circle cx="51" cy="38" r="1.8" fill="#BAE6FD"/>
+                        </svg>
+                    </div>
+                    <span class="visual-name">SG Halo</span>
+                    <span class="visual-desc">Orbital plasma ring &amp; stardust</span>
+                </button>
+
+                <button type="button" class="visual-card" data-visual="vortex" onclick="selectVisual('vortex')">
+                    <div class="visual-thumb">
+                        <svg width="52" height="52" viewBox="0 0 64 64">
+                            <g transform="rotate(-28 32 32)">
+                                <ellipse cx="32" cy="32" rx="23" ry="13" fill="none" stroke="#01479D" stroke-width="5" opacity="0.5"/>
+                                <ellipse cx="32" cy="32" rx="22" ry="12" fill="none" stroke="#3B9EFF" stroke-width="2.5"/>
+                                <ellipse cx="32" cy="32" rx="18" ry="10" fill="none" stroke="#E0F2FE" stroke-width="1.6" opacity="0.85"/>
+                            </g>
+                            <circle cx="48" cy="22" r="1.7" fill="#E8F9FF"/>
+                            <circle cx="18" cy="43" r="1.4" fill="#93C5FD"/>
+                        </svg>
+                    </div>
+                    <span class="visual-name">Plasma Vortex</span>
+                    <span class="visual-desc">3D tilted swirling ribbons</span>
+                </button>
+
+                <button type="button" class="visual-card" data-visual="wave" onclick="selectVisual('wave')">
+                    <div class="visual-thumb">
+                        <svg width="52" height="52" viewBox="0 0 64 64">
+                            <path d="M6 32 Q18 12 32 32 T58 32" fill="none" stroke="#01479D" stroke-width="5" stroke-linecap="round" opacity="0.65"/>
+                            <path d="M6 32 Q20 48 34 30 T58 32" fill="none" stroke="#38BDF8" stroke-width="2.6" stroke-linecap="round"/>
+                            <path d="M6 32 Q24 18 36 34 T58 32" fill="none" stroke="#E0F2FE" stroke-width="1.6" stroke-linecap="round"/>
+                        </svg>
+                    </div>
+                    <span class="visual-name">Sonic Wave</span>
+                    <span class="visual-desc">Harmonic glowing voice ribbons</span>
+                </button>
+
+                <button type="button" class="visual-card" data-visual="orb" onclick="selectVisual('orb')">
+                    <div class="visual-thumb">
+                        <svg width="52" height="52" viewBox="0 0 64 64">
+                            <circle cx="32" cy="32" r="24" fill="none" stroke="#1E6FFF" stroke-width="1.5" opacity="0.35"/>
+                            <circle cx="32" cy="32" r="17" fill="none" stroke="#3B9EFF" stroke-width="2" opacity="0.6"/>
+                            <circle cx="32" cy="32" r="11" fill="#01479D"/>
+                            <line x1="22" y1="29" x2="42" y2="29" stroke="#00040B" stroke-width="1.8"/>
+                            <line x1="22" y1="35" x2="42" y2="35" stroke="#00040B" stroke-width="1.8"/>
+                        </svg>
+                    </div>
+                    <span class="visual-name">A LAB Pulse</span>
+                    <span class="visual-desc">Layered core &amp; sonar ripples</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- Firmware Update (GitHub Releases OTA) -->
+        <section class="card">
+            <div class="card-head">
+                <div>
+                    <h2 class="card-title">Firmware Update</h2>
+                    <p class="card-subtitle">GitHub Releases OTA</p>
+                </div>
+                <span class="ota-pill" id="ota-cur-ver">v--</span>
+            </div>
+
+            <div class="ota-box" id="ota-box"></div>
+
+            <div class="progress-wrap" id="ota-progress-wrap">
+                <div class="progress-track"><div class="progress-fill" id="ota-progress-fill"></div></div>
+                <div class="progress-meta">
+                    <span id="ota-progress-msg">Downloading...</span>
+                    <span id="ota-progress-pct">0%</span>
+                </div>
+            </div>
+
+            <div class="ota-actions">
+                <button type="button" class="btn-outline" id="btn-ota-check" onclick="checkUpdates()">Check for Updates</button>
+                <button type="button" class="btn-primary" id="btn-ota-install" style="display:none;" onclick="startUpdate()">Install Update</button>
+            </div>
+        </section>
+
+        <!-- Live Device Status & Wi-Fi Reconfigure -->
+        <section class="card">
+            <div class="card-head">
+                <div>
+                    <h2 class="card-title">Device Status</h2>
+                    <p class="card-subtitle">Connected on local Wi-Fi</p>
+                </div>
+            </div>
+            <div class="stats-grid">
+                <div class="stat-box">
+                    <div class="stat-label">Wi-Fi Network</div>
+                    <div class="stat-val" id="stat-ssid">--</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-label">Signal / IP</div>
+                    <div class="stat-val" id="stat-ip">--</div>
+                </div>
+                <div class="stat-box" id="box-env" style="display:none;">
+                    <div class="stat-label">Environment</div>
+                    <div class="stat-val" id="stat-env">--</div>
+                </div>
+                <div class="stat-box" id="box-bat" style="display:none;">
+                    <div class="stat-label">Battery</div>
+                    <div class="stat-val" id="stat-bat">--</div>
+                </div>
+            </div>
+            <button type="button" class="btn-outline" onclick="enterWifiSetup()">Switch to Wi-Fi Setup Hotspot</button>
+        </section>
+
+        <footer class="footer">A LAB &bull; SG Edition &bull; http://sg.local &bull; Wake Word: &ldquo;SG&rdquo;</footer>
+    </div>
+
+    <div class="toast" id="toast">Saved</div>
+
+    <script>
+        let currentVolume = 70;
+        let currentVisual = 'halo';
+        let toastTimer = null;
+        let otaRelease = null;
+        let otaPollTimer = null;
+
+        function showToast(msg) {
+            const el = document.getElementById('toast');
+            el.textContent = msg;
+            el.classList.add('show');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => el.classList.remove('show'), 1800);
+        }
+
+        function updateVolumeUI(val) {
+            currentVolume = Math.max(0, Math.min(100, parseInt(val, 10) || 0));
+            document.getElementById('vol-slider').value = currentVolume;
+            document.getElementById('vol-label').textContent = currentVolume + '%';
+        }
+
+        function onVolumeInput(val) {
+            updateVolumeUI(val);
+        }
+
+        async function commitVolume(val) {
+            updateVolumeUI(val);
+            await postSettings({ volume: currentVolume });
+            showToast('Volume set to ' + currentVolume + '%');
+        }
+
+        function setVolumeQuick(val) {
+            commitVolume(val);
+        }
+
+        function stepVolume(delta) {
+            commitVolume(currentVolume + delta);
+        }
+
+        function updateVisualUI(style) {
+            currentVisual = style || 'halo';
+            document.querySelectorAll('.visual-card').forEach(el => {
+                el.classList.toggle('active', el.dataset.visual === currentVisual);
+            });
+        }
+
+        async function selectVisual(style) {
+            updateVisualUI(style);
+            await postSettings({ visual: style });
+            const names = { halo: 'SG Halo', vortex: 'Plasma Vortex', wave: 'Sonic Wave', orb: 'A LAB Pulse' };
+            showToast('Visual: ' + (names[style] || style));
+        }
+
+        async function postSettings(payload) {
+            try {
+                await fetch('/api/settings', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+            } catch (e) {
+                showToast('Device unreachable');
+            }
+        }
+
+        async function loadStatus() {
+            try {
+                const res = await fetch('/api/status?_=' + Date.now(), { cache: 'no-store' });
+                if (!res.ok) return;
+                const data = await res.json();
+                if (typeof data.version === 'string') {
+                    document.getElementById('ota-cur-ver').textContent = 'v' + data.version;
+                }
+                if (typeof data.volume === 'number') updateVolumeUI(data.volume);
+                if (typeof data.visual === 'string') updateVisualUI(data.visual);
+                document.getElementById('stat-ssid').textContent = data.ssid || '--';
+                document.getElementById('stat-ip').textContent = (data.ip || '--') + (data.rssi ? ' (' + data.rssi + ' dBm)' : '');
+                if (typeof data.temperature === 'number') {
+                    document.getElementById('box-env').style.display = 'block';
+                    let envTxt = data.temperature.toFixed(1) + '°C';
+                    if (typeof data.humidity === 'number') envTxt += ' · ' + Math.round(data.humidity) + '%';
+                    document.getElementById('stat-env').textContent = envTxt;
+                }
+                if (typeof data.battery === 'number') {
+                    document.getElementById('box-bat').style.display = 'block';
+                    document.getElementById('stat-bat').textContent = data.battery + '%' + (data.charging ? ' ⚡' : '');
+                }
+            } catch (e) {}
+        }
+
+        async function checkUpdates() {
+            const btnCheck = document.getElementById('btn-ota-check');
+            const btnInstall = document.getElementById('btn-ota-install');
+            const box = document.getElementById('ota-box');
+
+            btnCheck.disabled = true;
+            btnCheck.textContent = 'Checking GitHub Releases...';
+            btnInstall.style.display = 'none';
+            box.className = 'ota-box show';
+            box.textContent = 'Contacting GitHub Releases...';
+
+            try {
+                const res = await fetch('/api/ota/check?_=' + Date.now(), { cache: 'no-store' });
+                const data = await res.json();
+                if (data.current_version) {
+                    document.getElementById('ota-cur-ver').textContent = 'v' + data.current_version;
+                }
+                if (!data.ok) {
+                    otaRelease = null;
+                    box.className = 'ota-box show error';
+                    box.textContent = data.error || 'Could not check GitHub Releases.';
+                } else if (data.has_update) {
+                    otaRelease = { url: data.firmware_url, version: data.latest_version };
+                    box.className = 'ota-box show ready';
+                    box.textContent = 'New SG Edition update available: v' + data.latest_version + ' (current: v' + data.current_version + ')';
+                    btnInstall.textContent = 'Install Update v' + data.latest_version;
+                    btnInstall.style.display = 'block';
+                } else {
+                    otaRelease = { url: data.firmware_url, version: data.latest_version };
+                    box.className = 'ota-box show ok';
+                    box.textContent = 'Your device is up to date (latest GitHub release: v' + data.latest_version + ').';
+                    btnInstall.textContent = 'Reinstall v' + data.latest_version;
+                    btnInstall.style.display = 'block';
+                }
+            } catch (e) {
+                box.className = 'ota-box show error';
+                box.textContent = 'Failed to check for updates. Make sure device is online.';
+            } finally {
+                btnCheck.disabled = false;
+                btnCheck.textContent = 'Check for Updates';
+            }
+        }
+
+        async function startUpdate() {
+            if (!otaRelease || !otaRelease.url) return;
+            if (!confirm('Download and flash SG Edition v' + otaRelease.version + ' now? The device will reboot automatically when finished.')) return;
+
+            const btnCheck = document.getElementById('btn-ota-check');
+            const btnInstall = document.getElementById('btn-ota-install');
+            const box = document.getElementById('ota-box');
+            const progWrap = document.getElementById('ota-progress-wrap');
+
+            btnCheck.disabled = true;
+            btnInstall.disabled = true;
+            btnInstall.textContent = 'Updating...';
+            progWrap.classList.add('show');
+            box.className = 'ota-box show ready';
+            box.textContent = 'Updating to v' + otaRelease.version + '. Do not unplug power...';
+
+            try {
+                const res = await fetch('/api/ota/update', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(otaRelease)
+                });
+                const data = await res.json();
+                if (!data.success) {
+                    box.className = 'ota-box show error';
+                    box.textContent = data.error || 'Failed to start firmware update.';
+                    btnCheck.disabled = false;
+                    btnInstall.disabled = false;
+                    btnInstall.textContent = 'Install Update';
+                    return;
+                }
+                pollOtaStatus();
+            } catch (e) {
+                box.className = 'ota-box show error';
+                box.textContent = 'Failed to start firmware update.';
+                btnCheck.disabled = false;
+                btnInstall.disabled = false;
+            }
+        }
+
+        function pollOtaStatus() {
+            clearInterval(otaPollTimer);
+            otaPollTimer = setInterval(async () => {
+                try {
+                    const res = await fetch('/api/ota/status?_=' + Date.now(), { cache: 'no-store' });
+                    const st = await res.json();
+                    const fill = document.getElementById('ota-progress-fill');
+                    const pct = document.getElementById('ota-progress-pct');
+                    const msg = document.getElementById('ota-progress-msg');
+                    const box = document.getElementById('ota-box');
+
+                    fill.style.width = (st.progress || 0) + '%';
+                    pct.textContent = (st.progress || 0) + '%' + (st.speed_kbps ? ' (' + st.speed_kbps + ' KB/s)' : '');
+                    msg.textContent = st.message || 'Updating...';
+
+                    if (st.state === 'success') {
+                        clearInterval(otaPollTimer);
+                        box.className = 'ota-box show ok';
+                        box.textContent = 'Update complete! Device is rebooting — refreshing in a moment...';
+                        setTimeout(() => location.reload(), 9000);
+                    } else if (st.state === 'error') {
+                        clearInterval(otaPollTimer);
+                        box.className = 'ota-box show error';
+                        box.textContent = st.message || 'Update failed.';
+                        document.getElementById('btn-ota-check').disabled = false;
+                        const btnInstall = document.getElementById('btn-ota-install');
+                        btnInstall.disabled = false;
+                        btnInstall.textContent = 'Retry Update';
+                    }
+                } catch (e) {
+                    // Device likely rebooted after finishing flash
+                    clearInterval(otaPollTimer);
+                    const box = document.getElementById('ota-box');
+                    box.className = 'ota-box show ok';
+                    box.textContent = 'Device rebooting into new firmware...';
+                    setTimeout(() => location.reload(), 8000);
+                }
+            }, 900);
+        }
+
+        async function enterWifiSetup() {
+            if (!confirm('Switch device to ALAB-SG hotspot mode for Wi-Fi setup?')) return;
+            try {
+                await fetch('/api/wifi_config', { method: 'POST' });
+                showToast('Entering Wi-Fi Setup Hotspot...');
+            } catch (e) {}
+        }
+
+        window.addEventListener('load', loadStatus);
+    </script>
+</body>
+</html>

@@ -1,0 +1,93 @@
+name: Release SG Edition Firmware
+
+on:
+  push:
+    tags:
+      - "sg-v*"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag (e.g. sg-v2.4.3)"
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  release-sg-edition:
+    name: Build & Publish SG Edition GitHub Release
+    runs-on: ubuntu-latest
+    container:
+      image: espressif/idf:release-v5.5
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Build SG Edition firmware
+        shell: bash
+        run: |
+          source "$IDF_PATH/export.sh"
+          python scripts/build.py hosyond-es3c28p --language en-US
+          cp build/jarvis.bin build/sg-edition.bin
+          cp build/merged-binary.bin build/sg-edition-merged.bin
+
+      - name: Publish GitHub Release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
+        run: |
+          python3 - <<'PY'
+          import json, os, urllib.request, urllib.error
+          from pathlib import Path
+
+          repo = os.environ["GITHUB_REPOSITORY"]
+          tag = os.environ["RELEASE_TAG"]
+          token = os.environ["GH_TOKEN"]
+          headers = {
+              "Authorization": f"Bearer {token}",
+              "Accept": "application/vnd.github+json",
+              "User-Agent": "alab-sg-release-workflow",
+          }
+
+          body = (
+              f"## A LAB SG Edition ({tag})\n\n"
+              "Firmware for Hosyond 2.8\" IPS ESP32-S3 (`hosyond-es3c28p`).\n\n"
+              "### Assets\n"
+              "- `sg-edition.bin` — OTA app binary (used automatically by **Check for Updates** at `http://sg.local`)\n"
+              "- `sg-edition-merged.bin` — Full flash image (`0x0`) for USB-C flashing\n"
+          )
+
+          req = urllib.request.Request(
+              f"https://api.github.com/repos/{repo}/releases",
+              data=json.dumps({
+                  "tag_name": tag,
+                  "name": f"SG Edition {tag}",
+                  "body": body,
+                  "draft": False,
+                  "prerelease": False,
+              }).encode(),
+              headers={**headers, "Content-Type": "application/json"},
+              method="POST",
+          )
+          try:
+              with urllib.request.urlopen(req) as resp:
+                  rel = json.loads(resp.read().decode())
+          except urllib.error.HTTPError as e:
+              print("Release create error:", e.code, e.read().decode())
+              raise
+
+          upload_base = rel["upload_url"].split("{", 1)[0]
+          for fname in ("sg-edition.bin", "sg-edition-merged.bin"):
+              data = Path("build", fname).read_bytes()
+              up_req = urllib.request.Request(
+                  f"{upload_base}?name={fname}",
+                  data=data,
+                  headers={**headers, "Content-Type": "application/octet-stream"},
+                  method="POST",
+              )
+              with urllib.request.urlopen(up_req) as resp:
+                  asset = json.loads(resp.read().decode())
+                  print(f"Uploaded {fname}: {asset['browser_download_url']}")
+          PY

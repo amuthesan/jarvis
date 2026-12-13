@@ -588,6 +588,10 @@ def read_custom_wake_word_from_sdkconfig(sdkconfig_path):
                 # Extract string value (remove quotes)
                 value = line.split('=', 1)[1].strip('"')
                 config_values['wake_word'] = value
+            elif 'CONFIG_CUSTOM_WAKE_WORD_PHONEMES=' in line and not line.startswith('#'):
+                # Extract string value (remove quotes)
+                value = line.split('=', 1)[1].strip('"')
+                config_values['phonemes'] = value
             elif 'CONFIG_CUSTOM_WAKE_WORD_DISPLAY=' in line and not line.startswith('#'):
                 # Extract string value (remove quotes)
                 value = line.split('=', 1)[1].strip('"')
@@ -611,6 +615,7 @@ def read_custom_wake_word_from_sdkconfig(sdkconfig_path):
         'threshold' in config_values):
         return {
             'wake_word': config_values['wake_word'],
+            'phonemes': config_values.get('phonemes', ''),
             'display': config_values['display'],
             'threshold': config_values['threshold'] / 100.0  # Convert to decimal (20 -> 0.2)
         }
@@ -895,20 +900,29 @@ def main():
         # Determine language from multinet models
         language = get_language_from_multinet_models(multinet_model_names)
         
+        phrases = [p.strip() for p in custom_wake_word_config['wake_word'].split(';') if p.strip()]
+        phonemes_list = [p.strip() for p in custom_wake_word_config.get('phonemes', '').split(';') if p.strip()]
+        commands = []
+        for idx, phrase in enumerate(phrases):
+            cmd_entry = {
+                "command": phrase,
+                "text": custom_wake_word_config['display'],
+                "action": "wake"
+            }
+            if idx < len(phonemes_list):
+                cmd_entry["phonemes"] = phonemes_list[idx]
+            commands.append(cmd_entry)
+
         # Build multinet_model info structure
         multinet_model_info = {
             "language": language,
             "duration": 3000,  # Default duration in ms
             "threshold": custom_wake_word_config['threshold'],
-            "commands": [
-                {
-                    "command": custom_wake_word_config['wake_word'],
-                    "text": custom_wake_word_config['display'],
-                    "action": "wake"
-                }
-            ]
+            "commands": commands
         }
         print(f"  custom wake word: {custom_wake_word_config['wake_word']} ({custom_wake_word_config['display']})")
+        if custom_wake_word_config.get('phonemes'):
+            print(f"  custom wake word phonemes: {custom_wake_word_config['phonemes']}")
         print(f"  wake word language: {language}")
         print(f"  wake word threshold: {custom_wake_word_config['threshold']}")
     

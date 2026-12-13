@@ -21,9 +21,9 @@ dependencies:
   espressif/esp_audio_codec: ~2.5.0
   espressif/esp-sr: ~2.4.7
 
-  # Networking (Wi-Fi Provisioning, HTTP, WebSocket, MQTT, UDP)
-  78/esp-wifi-connect: ~3.2.2
+  # Networking (HTTP, WebSocket, MQTT, UDP, mDNS sg.local; Wi-Fi Provisioning is local in components/esp-wifi-connect)
   78/esp-ml307: ~3.6.6
+  espressif/mdns: ^1.8.0
 
   # Onboard Peripherals (BOOT Button, WS2812 RGB LED, GPIO 9 Battery ADC)
   espressif/button: ~4.2.0

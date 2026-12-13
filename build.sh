@@ -48,8 +48,8 @@ fi
 BOARD="${1:-hosyond-es3c28p}"
 shift || true
 
-echo "Building J.A.R.V.I.S. firmware for board: $BOARD"
+echo "Building SG Edition (A LAB) firmware for board: $BOARD"
 echo "  IDF_PATH : $IDF_PATH"
 echo "  Project  : $(pwd -L)"
 
-"$PYTHON_BIN" scripts/build.py "$BOARD" --language en-US --wake-word wn9_jarvis_tts "$@"
+"$PYTHON_BIN" scripts/build.py "$BOARD" --language en-US "$@"

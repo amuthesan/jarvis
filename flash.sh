@@ -51,7 +51,7 @@ if [ -n "$NEW_PORT" ]; then
     PORT="$NEW_PORT"
 fi
 
-echo "Flashing J.A.R.V.I.S. firmware to device on port $PORT..."
+echo "Flashing SG Edition (A LAB) firmware to device on port $PORT..."
 
 ESPTOOL="$PYTHON_BIN -m esptool"
 
@@ -64,11 +64,11 @@ fi
 
 if [ -f "build/merged-binary.bin" ]; then
     echo "Flashing build/merged-binary.bin to 0x0..."
-    $ESPTOOL --chip esp32s3 -p "$PORT" -b 921600 --before default-reset --after hard-reset write-flash 0x0 build/merged-binary.bin
+    $ESPTOOL --chip esp32s3 -p "$PORT" -b 921600 --before default_reset --after hard_reset write_flash 0x0 build/merged-binary.bin
 elif [ -n "$APP_BIN" ]; then
     echo "Flashing individual partitions ($APP_BIN)..."
-    $ESPTOOL --chip esp32s3 -p "$PORT" -b 921600 --before default-reset --after hard-reset write-flash \
-        --flash-mode dio --flash-size 16MB --flash-freq 80m \
+    $ESPTOOL --chip esp32s3 -p "$PORT" -b 921600 --before default_reset --after hard_reset write_flash \
+        --flash_mode dio --flash_size 16MB --flash_freq 80m \
         0x0 build/bootloader/bootloader.bin \
         0x8000 build/partition_table/partition-table.bin \
         0xd000 build/ota_data_initial.bin \
@@ -81,7 +81,7 @@ fi
 
 echo ""
 echo "============================================================"
-echo " J.A.R.V.I.S. firmware flashed successfully!"
+echo " SG Edition (A LAB) firmware flashed successfully!"
 echo " Monitor serial output with:"
 echo "   $PYTHON_BIN -m serial.tools.miniterm $PORT 115200"
 echo "============================================================"
