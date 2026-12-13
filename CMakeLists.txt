@@ -10,5 +10,5 @@ include($ENV{IDF_PATH}/tools/cmake/project.cmake)
 idf_build_set_property(MINIMAL_BUILD ON)
 
 # SG Edition (A LAB) firmware version
-set(PROJECT_VER "2.4.3")
+set(PROJECT_VER "2.4.4")
 project(jarvis)

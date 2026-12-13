@@ -211,17 +211,22 @@ void JarvisLcdDisplay::SetupUI() {
     }
     if (status_bar_ != nullptr) {
         lv_obj_set_style_bg_opa(status_bar_, LV_OPA_TRANSP, 0);
-        lv_obj_set_style_pad_top(status_bar_, 4, 0);
+        lv_obj_set_style_pad_top(status_bar_, 2, 0);
+        lv_obj_set_style_pad_bottom(status_bar_, 4, 0);
+        lv_obj_set_height(status_bar_, 28);
+        lv_obj_align(status_bar_, LV_ALIGN_BOTTOM_MID, 0, -2);
     }
     if (status_label_ != nullptr) {
         lv_obj_set_style_text_color(status_label_, COLOR_CYAN_PRIMARY, 0);
-        lv_obj_set_width(status_label_, 146);
-        lv_obj_align(status_label_, LV_ALIGN_LEFT_MID, 36, 0);
+        lv_obj_set_width(status_label_, LV_HOR_RES - 24);
+        lv_obj_set_style_text_align(status_label_, LV_TEXT_ALIGN_CENTER, 0);
+        lv_obj_align(status_label_, LV_ALIGN_CENTER, 0, 0);
     }
     if (notification_label_ != nullptr) {
         lv_obj_set_style_text_color(notification_label_, COLOR_GOLD_ACTION, 0);
-        lv_obj_set_width(notification_label_, 146);
-        lv_obj_align(notification_label_, LV_ALIGN_LEFT_MID, 36, 0);
+        lv_obj_set_width(notification_label_, LV_HOR_RES - 24);
+        lv_obj_set_style_text_align(notification_label_, LV_TEXT_ALIGN_CENTER, 0);
+        lv_obj_align(notification_label_, LV_ALIGN_CENTER, 0, 0);
     }
     if (network_label_ != nullptr) {
         lv_obj_set_style_text_color(network_label_, COLOR_CYAN_PRIMARY, 0);
@@ -273,15 +278,18 @@ void JarvisLcdDisplay::SetupUI() {
         lv_obj_add_flag(env_container_, LV_OBJ_FLAG_HIDDEN);
     }
 
-    // 5. Style bottom bar for subtitles / chat text
+    // 5. Style bottom bar for subtitles / chat text (positioned cleanly above bottom-center status bar)
     if (bottom_bar_ != nullptr) {
+        lv_obj_set_width(bottom_bar_, LV_HOR_RES - 16);
         lv_obj_set_style_bg_color(bottom_bar_, COLOR_ALAB_NAVY, 0);
         lv_obj_set_style_bg_opa(bottom_bar_, LV_OPA_70, 0);
         lv_obj_set_style_border_color(bottom_bar_, COLOR_CYAN_MID, 0);
         lv_obj_set_style_border_width(bottom_bar_, 1, 0);
         lv_obj_set_style_radius(bottom_bar_, 6, 0);
+        lv_obj_align(bottom_bar_, LV_ALIGN_BOTTOM_MID, 0, -32);
     }
     if (chat_message_label_ != nullptr) {
+        lv_obj_set_width(chat_message_label_, LV_HOR_RES - 32);
         lv_obj_set_style_text_color(chat_message_label_, lv_color_hex(0xF0F7FF), 0);
     }
 
@@ -290,7 +298,7 @@ void JarvisLcdDisplay::SetupUI() {
     if (canvas_buf_ != nullptr) {
         visual_canvas_ = lv_canvas_create(screen);
         lv_canvas_set_buffer(visual_canvas_, canvas_buf_, kCanvasSize, kCanvasSize, LV_COLOR_FORMAT_RGB565);
-        lv_obj_align(visual_canvas_, LV_ALIGN_CENTER, 0, -4);
+        lv_obj_align(visual_canvas_, LV_ALIGN_CENTER, 0, -8);
         lv_obj_clear_flag(visual_canvas_, LV_OBJ_FLAG_CLICKABLE);
         lv_obj_set_scrollbar_mode(visual_canvas_, LV_SCROLLBAR_MODE_OFF);
         // Keep top bar, status bar, and bottom bar above the canvas

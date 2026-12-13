@@ -362,7 +362,7 @@ void WifiConfigurationAp::StartWebServer()
             auto *this_ = static_cast<WifiConfigurationAp *>(req->user_ctx);
 
             // Allow explicit manual refresh via /scan?refresh=1
-            if (req->uri != nullptr && strstr(req->uri, "refresh=1") != nullptr && !this_->is_connecting_) {
+            if (req->uri[0] != '\0' && strstr(req->uri, "refresh=1") != nullptr && !this_->is_connecting_) {
                 esp_err_t scan_err = esp_wifi_scan_start(nullptr, false);
                 if (scan_err != ESP_OK && scan_err != ESP_ERR_WIFI_STATE) {
                     ESP_LOGW(TAG, "Manual WiFi scan trigger returned %s", esp_err_to_name(scan_err));
