@@ -1,0 +1,27 @@
+# Build outputs & ESP-IDF generated files
+tmp/
+components/
+managed_components/
+build
+build/
+build.nosync/
+dist/
+releases/
+sdkconfig
+sdkconfig.old
+*.bin
+
+# Generated headers
+main/assets/lang_config.h
+main/mmap_generate_emoji.h
+mmap_generate_*.h
+
+# Editor, OS, and cache files
+.vscode/
+.devcontainer/
+.DS_Store
+.cache/
+.clangd
+.env
+*.pyc
+__pycache__/

@@ -1,0 +1,204 @@
+menu "Jarvis Assistant"
+
+config OTA_URL
+    string "Default OTA / Cloud Endpoint URL"
+    default "https://api.tenclass.net/xiaozhi/ota/"
+    help
+        The application accesses this URL to retrieve server endpoints and check firmware version.
+
+choice
+    prompt "Flash Assets"
+    default FLASH_DEFAULT_ASSETS if !USE_EMOTE_MESSAGE_STYLE
+    default FLASH_EXPRESSION_ASSETS if USE_EMOTE_MESSAGE_STYLE
+    help
+        Select the assets to flash.
+
+    config FLASH_NONE_ASSETS
+        bool "Do not flash assets"
+    config FLASH_DEFAULT_ASSETS
+        bool "Flash Default Assets"
+        depends on !USE_EMOTE_MESSAGE_STYLE
+    config FLASH_CUSTOM_ASSETS
+        bool "Flash Custom Assets"
+    config FLASH_EXPRESSION_ASSETS
+        bool "Flash Emote Assets"
+        depends on USE_EMOTE_MESSAGE_STYLE
+endchoice
+
+config CUSTOM_ASSETS_FILE
+    depends on FLASH_CUSTOM_ASSETS
+    string "Custom Assets File"
+    default "assets.bin"
+    help
+        The custom assets file to flash.
+        It can be a local file relative to the project directory or a remote URL.
+
+choice
+    prompt "Default Language"
+    default LANGUAGE_EN_US
+    help
+        Select device display language.
+
+    config LANGUAGE_EN_US
+        bool "English"
+endchoice
+
+choice BOARD_TYPE
+    prompt "Target Board"
+    default BOARD_TYPE_HOSYOND_ES3C28P
+    help
+        Select the physical board hardware implementation.
+
+    config BOARD_TYPE_HOSYOND_ES3C28P
+        bool "Hosyond 2.8inch IPS ESP32-S3 (ES3C28P / ES3N28P)"
+        depends on IDF_TARGET_ESP32S3
+endchoice
+
+choice DISPLAY_STYLE
+    prompt "Select display style"
+    default USE_DEFAULT_MESSAGE_STYLE
+    help
+        Select display style for Jarvis HUD.
+
+    config USE_DEFAULT_MESSAGE_STYLE
+        bool "Enable default message style"
+
+    config USE_WECHAT_MESSAGE_STYLE
+        bool "Enable WeChat Message Style"
+
+    config USE_EMOTE_MESSAGE_STYLE
+        bool "Emote animation style"
+        depends on n
+endchoice
+
+config USE_MULTILINE_CHAT_MESSAGE
+    bool "Use multiline chat message display (default mode only)"
+    depends on USE_DEFAULT_MESSAGE_STYLE
+    default n
+    help
+        When enabled, the chat message area in the default display mode shows
+        multiple wrapped lines that grow upward from the bottom of the screen.
+
+choice WAKE_WORD_TYPE
+    prompt "Wake Word Implementation Type"
+    default USE_AFE_WAKE_WORD if IDF_TARGET_ESP32S3 && SPIRAM
+    default WAKE_WORD_DISABLED
+    help
+        Choose the type of wake word implementation to use.
+
+    config WAKE_WORD_DISABLED
+        bool "Disabled"
+        help
+            Disable wake word detection.
+
+    config USE_ESP_WAKE_WORD
+        bool "Wakenet model without AFE"
+        depends on n
+
+    config USE_AFE_WAKE_WORD
+        bool "Wakenet model with AFE"
+        depends on IDF_TARGET_ESP32S3 && SPIRAM
+        help
+            Requires ESP32-S3 with PSRAM. Default Jarvis model: wn9_jarvis_tts ("Hi Jarvis").
+
+    config USE_CUSTOM_WAKE_WORD
+        bool "Multinet model (Custom Wake Word)"
+        depends on IDF_TARGET_ESP32S3 && SPIRAM
+        help
+            Requires ESP32-S3 with PSRAM.
+endchoice
+
+config CUSTOM_WAKE_WORD
+    string "Custom Wake Word"
+    default "hi jarvis"
+    depends on USE_CUSTOM_WAKE_WORD
+    help
+        Custom wake word phrase.
+
+config CUSTOM_WAKE_WORD_DISPLAY
+    string "Custom Wake Word Display"
+    default "Hi Jarvis"
+    depends on USE_CUSTOM_WAKE_WORD
+    help
+        Greeting sent to the server after wake word detection.
+
+config CUSTOM_WAKE_WORD_THRESHOLD
+    int "Custom Wake Word Threshold (%)"
+    default 20
+    range 1 99
+    depends on USE_CUSTOM_WAKE_WORD
+    help
+        Custom wake word threshold (1-99, smaller is more sensitive).
+
+config SEND_WAKE_WORD_DATA
+    bool "Send Wake Word Data"
+    default y
+    depends on USE_AFE_WAKE_WORD || USE_CUSTOM_WAKE_WORD
+    help
+        Send wake word audio to the server as the first message of the conversation.
+
+config WAKE_WORD_DETECTION_IN_LISTENING
+    bool "Enable Wake Word Detection in Listening Mode"
+    default n
+    depends on USE_AFE_WAKE_WORD || USE_CUSTOM_WAKE_WORD
+    help
+        Enable wake word detection while listening to allow interrupting conversations.
+
+config USE_AUDIO_PROCESSOR
+    bool "Enable AFE Audio Processing"
+    default y
+    depends on IDF_TARGET_ESP32S3 && SPIRAM
+    help
+        Enable the shared AFE uplink path with AEC and VAD.
+
+config USE_DEVICE_AEC
+    bool "Enable Device-Side AEC"
+    default n
+    depends on n
+    help
+        Requires hardware speaker reference loopback.
+
+config USE_SERVER_AEC
+    bool "Enable Server-Side AEC (Unstable)"
+    default n
+    depends on USE_AUDIO_PROCESSOR
+    help
+        Enable server-side echo cancellation if supported by backend.
+
+config USE_AUDIO_DEBUGGER
+    bool "Enable Audio Debugger"
+    default n
+    help
+        Stream raw audio over UDP to host for debugging.
+
+config AUDIO_DEBUG_UDP_SERVER
+    string "Audio Debug UDP Server Address"
+    default "192.168.1.100:8000"
+    depends on USE_AUDIO_DEBUGGER
+    help
+        UDP server address (IP:PORT) for audio debugging.
+
+menu "WiFi Configuration Method"
+    help
+        Wi-Fi provisioning method selection.
+    config USE_HOTSPOT_WIFI_PROVISIONING
+        bool "Hotspot"
+        default y
+        help
+            Use Wi-Fi captive portal hotspot for provisioning.
+    config USE_ESP_BLUFI_WIFI_PROVISIONING
+        bool "ESP-BluFi"
+        select BT_ENABLED
+        select BT_BLE_42_FEATURES_SUPPORTED
+        select BT_BLE_BLUFI_ENABLE
+        help
+            Use ESP-BluFi BLE provisioning.
+endmenu
+
+config RECEIVE_CUSTOM_MESSAGE
+    bool "Enable Custom Message Reception"
+    default n
+    help
+        Allow receiving custom server messages (e.g. via MQTT).
+
+endmenu
